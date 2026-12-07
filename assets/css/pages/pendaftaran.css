@@ -1,0 +1,593 @@
+/* ==========================================================================
+   Halaman Pendaftaran Pelatihan Multi-Step Wizard (Design1.3)
+   Dimuat secara kondisional melalui functions.php pada page-pendaftaran.php.
+   ========================================================================== */
+
+.fc-reg-page {
+	background-color: var(--fc-bg-page);
+}
+
+.fc-reg-section {
+	padding: 3.25rem 0 4.75rem;
+}
+
+/* Main 2-Column Registration Card (tanpa overflow: hidden agar dropdown tidak terpotong) */
+.fc-reg-card {
+	display: grid;
+	grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+	max-width: 1080px;
+	margin: 0 auto;
+	background-color: var(--fc-bg-white);
+	border: 1px solid var(--fc-border);
+	border-radius: var(--fc-radius-lg);
+	box-shadow: var(--fc-shadow-md);
+	scroll-margin-top: calc(var(--fc-header-height) + var(--fc-admin-bar-offset, 0px) + 1rem);
+	animation: fcRegCardIn 420ms var(--fc-ease) both;
+}
+
+@keyframes fcRegCardIn {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Panel Kiri Navy (#071D45)
+   -------------------------------------------------------------------------- */
+.fc-reg-visual {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	background: linear-gradient(180deg, #001033 0%, var(--fc-navy-panel) 48%, #0a2558 100%);
+	color: var(--fc-text-inverse);
+	border-radius: 16px 0 0 16px;
+	overflow: hidden;
+}
+
+.fc-reg-visual__copy {
+	padding: 2.5rem 2rem 1.25rem;
+}
+
+.fc-reg-visual__title {
+	margin: 0 0 0.75rem;
+	font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+	font-weight: 700;
+	line-height: 1.22;
+	letter-spacing: -0.015em;
+}
+
+.fc-reg-visual__subtitle {
+	margin: 0;
+	font-size: var(--fc-fs-sm);
+	color: rgba(255, 255, 255, 0.85);
+}
+
+.fc-reg-visual__media {
+	margin-top: auto;
+	line-height: 0;
+}
+
+.fc-reg-visual__img {
+	width: 100%;
+	height: auto;
+	object-fit: cover;
+	display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Panel Kanan Form Multi-Step
+   -------------------------------------------------------------------------- */
+.fc-reg-form-panel {
+	padding: 2.5rem 2.75rem 2.75rem;
+	display: flex;
+	flex-direction: column;
+	background-color: var(--fc-bg-white);
+	border-radius: 0 16px 16px 0;
+}
+
+.fc-reg-header {
+	margin-bottom: 1.75rem;
+}
+
+.fc-reg-header__title {
+	margin: 0 0 1rem;
+	font-size: clamp(1.25rem, 2vw, 1.5rem);
+	font-weight: 700;
+	color: var(--fc-text-primary);
+}
+
+/* 3-Segment Green Progress Bar */
+.fc-reg-progress {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.625rem;
+	margin-bottom: 0.65rem;
+}
+
+.fc-reg-progress__segment {
+	display: block;
+	height: 5px;
+	border-radius: var(--fc-radius-pill);
+	background-color: var(--fc-border);
+	transition: background-color 280ms var(--fc-ease);
+}
+
+.fc-reg-progress__segment.is-active,
+.fc-reg-progress__segment.is-completed {
+	background-color: var(--fc-success);
+}
+
+.fc-reg-status {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	font-size: var(--fc-fs-xs);
+	color: var(--fc-text-muted);
+}
+
+.fc-reg-status__step {
+	font-weight: 600;
+}
+
+/* Step Container & Transition */
+.fc-reg-step {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	animation: fcRegStepIn 260ms var(--fc-ease) both;
+}
+
+.fc-reg-step[hidden] {
+	display: none;
+}
+
+.fc-reg-step[data-fc-step='1'] {
+	padding-bottom: 1.5rem;
+}
+
+@keyframes fcRegStepIn {
+	from {
+		opacity: 0;
+		transform: translateX(10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+.fc-reg-step__heading {
+	margin: 0;
+	padding-bottom: 0.75rem;
+	border-bottom: 1px solid var(--fc-border);
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--fc-primary);
+}
+
+.fc-reg-step__heading:focus {
+	outline: none;
+}
+
+.fc-reg-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 1.125rem;
+}
+
+.fc-reg-grid--2col {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fc-reg-field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+}
+
+.fc-reg-field__label {
+	font-size: var(--fc-fs-xs);
+	font-weight: 600;
+	color: var(--fc-text-primary);
+}
+
+.fc-reg-field__req {
+	color: var(--fc-error);
+}
+
+.fc-reg-field__input {
+	width: 100%;
+	min-height: 46px;
+	padding: 0.65rem 1.15rem;
+	background-color: var(--fc-bg-white);
+	border: 1px solid var(--fc-border);
+	border-radius: var(--fc-radius-pill);
+	font-size: var(--fc-fs-sm);
+	color: var(--fc-text-primary);
+	transition: border-color var(--fc-duration-fast) var(--fc-ease),
+		box-shadow var(--fc-duration-fast) var(--fc-ease);
+}
+
+.fc-reg-field__select {
+	appearance: none;
+	-webkit-appearance: none;
+	padding-right: 42px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%2364748B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 16px center;
+	background-size: 16px 16px;
+	cursor: pointer;
+}
+
+.fc-reg-field__textarea {
+	min-height: 96px;
+	padding: 0.85rem 1.15rem;
+	border-radius: var(--fc-radius-md);
+	resize: vertical;
+}
+
+.fc-reg-field__input::placeholder {
+	color: #94a3b8;
+}
+
+.fc-reg-field__input:focus {
+	outline: none;
+	border-color: var(--fc-primary-accent);
+	box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
+
+.fc-reg-field__input.is-invalid {
+	border-color: var(--fc-error);
+	background-color: #fffafa;
+}
+
+.fc-reg-field__error {
+	font-size: 0.75rem;
+	color: var(--fc-error);
+	line-height: 1.35;
+}
+
+.fc-reg-field__error:empty {
+	display: none;
+}
+
+/* Custom Searchable Dropdown (Combobox) Judul Pelatihan */
+.fc-combobox {
+	position: relative;
+}
+
+.fc-combobox__list {
+	position: absolute;
+	top: calc(100% + 6px);
+	left: 0;
+	right: 0;
+	z-index: 30;
+	max-height: 196px;
+	overflow-y: auto;
+	margin: 0;
+	padding: 0.375rem;
+	list-style: none;
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 14px;
+	box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+}
+
+.fc-combobox__list[hidden] {
+	display: none;
+}
+
+.fc-combobox__option {
+	padding: 9px 14px;
+	border-radius: 9px;
+	font-size: 13.5px;
+	line-height: 1.4;
+	color: var(--fc-text-primary);
+	cursor: pointer;
+	transition: background-color var(--fc-duration-fast) var(--fc-ease),
+		color var(--fc-duration-fast) var(--fc-ease);
+}
+
+.fc-combobox__option:hover,
+.fc-combobox__option.is-highlighted {
+	background-color: var(--fc-primary-soft);
+	color: var(--fc-primary);
+}
+
+.fc-combobox__option[hidden] {
+	display: none;
+}
+
+/* Step 3 Summary Card & Consent */
+.fc-reg-summary {
+	background-color: var(--fc-bg-page);
+	border: 1px solid var(--fc-border);
+	border-radius: var(--fc-radius-md);
+	padding: 1.125rem 1.25rem;
+}
+
+.fc-reg-summary__list {
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+}
+
+.fc-reg-summary__row {
+	display: grid;
+	grid-template-columns: 150px minmax(0, 1fr);
+	gap: 0.75rem;
+	font-size: var(--fc-fs-sm);
+	padding-bottom: 0.65rem;
+	border-bottom: 1px solid var(--fc-border);
+}
+
+.fc-reg-summary__row:last-child {
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+
+.fc-reg-summary__row dt {
+	color: var(--fc-text-muted);
+	font-weight: 500;
+}
+
+.fc-reg-summary__row dd {
+	margin: 0;
+	color: var(--fc-text-primary);
+	font-weight: 600;
+	word-break: break-word;
+}
+
+.fc-reg-consent {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.fc-reg-checkbox {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.65rem;
+	font-size: var(--fc-fs-xs);
+	line-height: 1.55;
+	color: var(--fc-text-secondary);
+	cursor: pointer;
+}
+
+.fc-reg-checkbox input[type='checkbox'] {
+	width: 18px;
+	height: 18px;
+	margin-top: 0.1rem;
+	accent-color: var(--fc-primary);
+	flex-shrink: 0;
+	cursor: pointer;
+}
+
+/* Action Buttons Row */
+.fc-reg-actions {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin-top: 0.75rem;
+}
+
+.fc-reg-actions--end {
+	justify-content: flex-end;
+}
+
+.fc-reg-actions--between {
+	justify-content: space-between;
+}
+
+/* Success State (Kompak agar muat 1 layar tanpa scroll) */
+.fc-reg-card.is-submitted .fc-reg-form-panel {
+	justify-content: center;
+	padding: 1.75rem 2.25rem;
+}
+
+.fc-reg-success {
+	text-align: center;
+	padding: 0.5rem 0.25rem;
+	animation: fcRegStepIn 280ms var(--fc-ease) both;
+}
+
+.fc-reg-success[hidden] {
+	display: none;
+}
+
+.fc-reg-success__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	margin-bottom: 0.875rem;
+	border-radius: var(--fc-radius-pill);
+	background-color: var(--fc-success-bg);
+	color: var(--fc-success);
+}
+
+.fc-reg-success__icon svg {
+	width: 28px;
+	height: 28px;
+}
+
+.fc-reg-success__title {
+	margin: 0 0 0.5rem;
+	font-size: 22px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	line-height: 1.28;
+	color: #0f172a;
+}
+
+.fc-reg-success__title:focus {
+	outline: none;
+}
+
+.fc-reg-success__desc {
+	margin: 0 auto 14px;
+	max-width: 340px;
+	font-size: 13.5px;
+	font-weight: 400;
+	line-height: 1.55;
+	color: #64748b;
+}
+
+.fc-reg-success__brand {
+	font-weight: 500;
+	color: #334155;
+}
+
+.fc-reg-success__ref {
+	display: inline-block;
+	margin: 0 0 16px;
+	padding: 8px 14px;
+	border-radius: 10px;
+	background-color: #f8fafc;
+	border: 1px solid #e2e8f0;
+	color: #64748b;
+	font-size: 13px;
+	font-weight: 400;
+}
+
+.fc-reg-success__ref strong {
+	font-weight: 600;
+	color: #0a2540;
+	letter-spacing: 0.02em;
+}
+
+.fc-reg-success__actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px;
+}
+
+.fc-reg-success__actions .fc-btn {
+	height: 42px;
+	min-height: 42px;
+	padding: 0 22px;
+	border-radius: 9999px;
+	font-size: 13.5px;
+	font-weight: 500;
+	letter-spacing: -0.01em;
+}
+
+.fc-reg-success__btn-primary {
+	box-shadow: 0 4px 12px rgba(0, 30, 154, 0.14);
+}
+
+.fc-reg-success__btn-secondary {
+	background-color: #ffffff;
+	border: 1px solid #e2e8f0;
+	color: #334155;
+}
+
+.fc-reg-success__btn-secondary:hover {
+	background-color: #f8fafc;
+	border-color: #cbd5e1;
+	color: #0f172a;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Rules (Tablet <= 900px & Mobile <= 640px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+	.fc-reg-section {
+		padding: 1.5rem 0 2.5rem;
+	}
+
+	.fc-reg-card {
+		grid-template-columns: 1fr;
+	}
+
+	.fc-reg-visual {
+		border-radius: 16px 16px 0 0;
+	}
+
+	.fc-reg-visual__copy {
+		padding: 1.5rem;
+	}
+
+	.fc-reg-visual__media {
+		display: none;
+	}
+
+	.fc-reg-form-panel {
+		border-radius: 0 0 16px 16px;
+		padding: 1.75rem 1.5rem 2rem;
+	}
+
+	.fc-reg-card.is-submitted .fc-reg-visual__copy {
+		padding: 16px 20px;
+	}
+
+	.fc-reg-card.is-submitted .fc-reg-form-panel {
+		padding: 20px 18px;
+	}
+}
+
+@media (max-width: 640px) {
+	.fc-reg-grid--2col {
+		grid-template-columns: 1fr;
+	}
+
+	.fc-reg-summary__row {
+		grid-template-columns: 1fr;
+		gap: 0.2rem;
+	}
+
+	.fc-reg-actions {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+	}
+
+	.fc-reg-actions--end {
+		justify-content: flex-end;
+	}
+
+	.fc-reg-actions .fc-btn {
+		width: auto;
+		padding: 11px 18px;
+		font-size: 14px;
+		white-space: nowrap;
+	}
+
+	.fc-reg-success__icon {
+		width: 48px;
+		height: 48px;
+		margin-bottom: 0.75rem;
+	}
+
+	.fc-reg-success__icon svg {
+		width: 24px;
+		height: 24px;
+	}
+
+	.fc-reg-success__title {
+		font-size: 20px;
+	}
+
+	.fc-reg-success__actions {
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.fc-reg-success__actions .fc-btn {
+		width: 100%;
+		max-width: 280px;
+		margin: 0 auto;
+	}
+}

@@ -73,8 +73,9 @@ $pelatihan = isset( $args['pelatihan'] ) && is_array( $args['pelatihan'] ) ? $ar
 					id="fc-sidebar-phone"
 					class="fc-field__input"
 					type="tel"
+					inputmode="numeric"
 					name="no_hp"
-					placeholder="Masukan nomor HP Anda"
+					placeholder="Contoh : 081234567890"
 					required
 					autocomplete="tel"
 				>
