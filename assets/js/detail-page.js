@@ -161,26 +161,33 @@
 		return inputEl.checkValidity();
 	};
 
+	const stripNonDigits = function (raw) {
+		let result = '';
+		for (let i = 0; i < raw.length; i += 1) {
+			const ch = raw.charAt(i);
+			if (ch >= '0' && ch <= '9') {
+				result += ch;
+			}
+		}
+		return result;
+	};
+
 	const isValidIndonesianPhone = function (raw) {
 		const trimmed = raw.trim();
 		if (!trimmed) return false;
 
-		let digits = '';
-		const allowedSeparators = ' -()+.';
 		for (let i = 0; i < trimmed.length; i += 1) {
 			const ch = trimmed.charAt(i);
-			if (ch >= '0' && ch <= '9') {
-				digits += ch;
-			} else if (allowedSeparators.indexOf(ch) === -1) {
+			if (ch < '0' || ch > '9') {
 				return false;
 			}
 		}
 
-		if (digits.length < 9 || digits.length > 15) {
+		if (trimmed.length < 9 || trimmed.length > 15) {
 			return false;
 		}
 
-		return digits.startsWith('0') || digits.startsWith('62') || digits.startsWith('8');
+		return trimmed.startsWith('08') || trimmed.startsWith('628');
 	};
 
 	if (sidebarForm) {
@@ -207,12 +214,22 @@
 				return false;
 			}
 			if (field.name === 'no_hp' && !isValidIndonesianPhone(val)) {
-				setFieldError(field, 'Masukkan nomor HP / WhatsApp Indonesia yang valid (9–15 digit).');
+				setFieldError(field, 'Masukkan nomor HP angka murni 9–15 digit diawali 08 atau 628.');
 				return false;
 			}
 			setFieldError(field, '');
 			return true;
 		};
+
+		const sidebarPhoneInput = sidebarForm.elements.no_hp;
+		if (sidebarPhoneInput) {
+			sidebarPhoneInput.addEventListener('input', function () {
+				const cleaned = stripNonDigits(sidebarPhoneInput.value);
+				if (sidebarPhoneInput.value !== cleaned) {
+					sidebarPhoneInput.value = cleaned;
+				}
+			});
+		}
 
 		fields.forEach(function (field) {
 			field.addEventListener('blur', function () {
@@ -231,7 +248,17 @@
 			let firstInvalid = null;
 			let allValid = true;
 
-			fields.forEach(function (field) {
+			const sidebarPhoneInput = sidebarForm.elements.no_hp;
+		if (sidebarPhoneInput) {
+			sidebarPhoneInput.addEventListener('input', function () {
+				const cleaned = stripNonDigits(sidebarPhoneInput.value);
+				if (sidebarPhoneInput.value !== cleaned) {
+					sidebarPhoneInput.value = cleaned;
+				}
+			});
+		}
+
+		fields.forEach(function (field) {
 				const ok = validateField(field);
 				if (!ok) {
 					allValid = false;
@@ -242,7 +269,11 @@
 			if (!allValid) {
 				if (firstInvalid) firstInvalid.focus();
 				if (typeof window.fcShowToast === 'function') {
-					window.fcShowToast('error', 'Periksa Data Anda', 'Mohon lengkapi seluruh kolom wajib dengan format yang benar.');
+					window.fcShowToast(
+						'error',
+						'Periksa Data Anda',
+						'Mohon lengkapi seluruh kolom wajib dengan format yang benar.'
+					);
 				}
 				return;
 			}
@@ -261,19 +292,18 @@
 
 			const ajaxUrl = window.fcThemeConfig ? window.fcThemeConfig.ajaxUrl : '';
 
-			const handleSuccess = function (msg) {
+			const handleSuccess = function (refCode, msg) {
 				const defaultTitleInput = sidebarForm.querySelector('#fc-sidebar-judul');
 				const keepTitle = defaultTitleInput ? defaultTitleInput.value : '';
 				sidebarForm.reset();
 				if (defaultTitleInput) {
 					defaultTitleInput.value = keepTitle;
 				}
+				const subtext = refCode
+					? 'No. Ref: ' + refCode
+					: msg || 'Tim Fresh Consultant akan segera menghubungi Anda.';
 				if (typeof window.fcShowToast === 'function') {
-					window.fcShowToast(
-						'success',
-						'Pendaftaran Berhasil Dikirim',
-						msg || 'Terima kasih! Tim Fresh Consultant akan segera menghubungi Anda.'
-					);
+					window.fcShowToast('success', 'Pendaftaran Berhasil', subtext);
 				}
 			};
 
@@ -292,38 +322,40 @@
 				credentials: 'same-origin',
 			})
 				.then(function (res) {
-					return res.text();
+					return res.json();
 				})
-				.then(function (rawText) {
-					// Jika AJAX handler PHP belum terpasang (WP mengembalikan '0'), tampilkan sukses preview lokal
-					if (rawText.trim() === '0') {
-						handleSuccess('Permintaan pendaftaran Anda telah diterima. Tim kami akan segera menghubungi Anda.');
+				.then(function (json) {
+					if (json && json.success) {
+						const refCode = json.data && json.data.reference_code ? json.data.reference_code : '';
+						const msg = json.data && json.data.message ? json.data.message : '';
+						handleSuccess(refCode, msg);
 						return;
 					}
 
-					let json = null;
-					try {
-						json = JSON.parse(rawText);
-					} catch (err) {
-						json = null;
+					if (json && json.data && json.data.field_errors) {
+						Object.keys(json.data.field_errors).forEach(function (key) {
+							const fieldEl = sidebarForm.elements[key];
+							if (fieldEl) {
+								setFieldError(fieldEl, json.data.field_errors[key]);
+							}
+						});
 					}
 
-					if (json && json.success) {
-						const msg = json.data && json.data.message ? json.data.message : '';
-						handleSuccess(msg);
-					} else {
-						const errMsg =
-							json && json.data && json.data.message
-								? json.data.message
-								: 'Terjadi kendala saat mengirim pendaftaran. Silakan coba lagi.';
-						if (typeof window.fcShowToast === 'function') {
-							window.fcShowToast('error', 'Pendaftaran Gagal', errMsg);
-						}
+					const errMsg =
+						json && json.data && json.data.message
+							? json.data.message
+							: 'Terjadi kendala saat mengirim pendaftaran. Silakan coba lagi.';
+					if (typeof window.fcShowToast === 'function') {
+						window.fcShowToast('error', 'Pendaftaran Gagal', errMsg);
 					}
 				})
 				.catch(function () {
 					if (typeof window.fcShowToast === 'function') {
-						window.fcShowToast('error', 'Koneksi Terputus', 'Gagal menghubungi server. Silakan periksa koneksi Anda.');
+						window.fcShowToast(
+							'error',
+							'Koneksi Terputus',
+							'Gagal menghubungi server. Silakan periksa koneksi Anda.'
+						);
 					}
 				})
 				.finally(function () {
