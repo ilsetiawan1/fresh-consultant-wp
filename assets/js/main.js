@@ -320,9 +320,10 @@
 	});
 
 	/* ----------------------------------------------------------------------
-	   5. Global Toast Notification Utility
+	   5. Global Toast Notification Utility (Soft-Pastel Alert)
+	      Signature: window.fcShowToast(title, message, type, durationMs)
 	   ---------------------------------------------------------------------- */
-	window.fcShowToast = function (type, title, message, durationMs) {
+	window.fcShowToast = function (title, message, type, durationMs) {
 		const container = document.getElementById('fc-toast-container');
 		if (!container) return;
 
@@ -333,18 +334,29 @@
 		toast.className = 'fc-toast fc-toast--' + variant;
 		toast.setAttribute('role', variant === 'error' ? 'alert' : 'status');
 
+		const badge = document.createElement('span');
+		badge.className = 'fc-toast__badge';
+		badge.setAttribute('aria-hidden', 'true');
+		badge.innerHTML =
+			variant === 'error'
+				? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18A2 2 0 0 0 3.53 21H20.47A2 2 0 0 0 22.18 18L13.71 3.86A2 2 0 0 0 10.29 3.86Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 9V13.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.1" fill="currentColor"/></svg>'
+				: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.9"/><path d="M8.5 12.2L10.9 14.6L15.8 9.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 		const body = document.createElement('div');
 		body.className = 'fc-toast__body';
 
-		const strong = document.createElement('strong');
-		strong.className = 'fc-toast__title';
-		strong.textContent = title || (variant === 'error' ? 'Terjadi Kesalahan' : 'Berhasil');
+		const titleEl = document.createElement('strong');
+		titleEl.className = 'fc-toast__title';
+		titleEl.textContent = title || (variant === 'error' ? 'Terjadi Kesalahan' : 'Berhasil');
 
-		const text = document.createElement('span');
-		text.textContent = message || '';
+		const msgEl = document.createElement('p');
+		msgEl.className = 'fc-toast__message';
+		msgEl.textContent = message || '';
 
-		body.appendChild(strong);
-		body.appendChild(text);
+		body.appendChild(titleEl);
+		if (message) {
+			body.appendChild(msgEl);
+		}
 
 		const closeBtn = document.createElement('button');
 		closeBtn.type = 'button';
@@ -352,20 +364,40 @@
 		closeBtn.setAttribute('aria-label', 'Tutup notifikasi');
 		closeBtn.innerHTML = '&times;';
 
+		const prefersReducedMotion =
+			window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let isDismissed = false;
+		let autoTimer = null;
+
 		const dismiss = function () {
-			if (toast.parentNode) {
-				toast.parentNode.removeChild(toast);
+			if (isDismissed) return;
+			isDismissed = true;
+			if (autoTimer) {
+				window.clearTimeout(autoTimer);
 			}
+			toast.classList.remove('is-visible');
+			toast.classList.add('is-leaving');
+			const exitDelay = prefersReducedMotion ? 0 : 260;
+			window.setTimeout(function () {
+				if (toast.parentNode) {
+					toast.parentNode.removeChild(toast);
+				}
+			}, exitDelay);
 		};
 
 		closeBtn.addEventListener('click', dismiss);
 
+		toast.appendChild(badge);
 		toast.appendChild(body);
 		toast.appendChild(closeBtn);
 		container.appendChild(toast);
 
+		window.requestAnimationFrame(function () {
+			toast.classList.add('is-visible');
+		});
+
 		if (timeout > 0) {
-			window.setTimeout(dismiss, timeout);
+			autoTimer = window.setTimeout(dismiss, timeout);
 		}
 	};
 })();

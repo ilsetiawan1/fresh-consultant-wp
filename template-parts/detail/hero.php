@@ -22,7 +22,7 @@ $pendaftaran_url = isset( $args['pendaftaran_url'] ) ? (string) $args['pendaftar
 
 			<?php if ( ! empty( $pelatihan['badge_sertifikat'] ) ) : ?>
 				<div class="fc-detail-cert-banner">
-					<svg class="fc-detail-cert-banner__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<svg class="fc-detail-cert-banner__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 						<path d="M12 2L4 5.5V11.2C4 16.4 7.4 21.1 12 22.5C16.6 21.1 20 16.4 20 11.2V5.5L12 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
 						<path d="M9 12L11 14L15.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 					</svg>

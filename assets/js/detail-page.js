@@ -161,33 +161,28 @@
 		return inputEl.checkValidity();
 	};
 
-	const stripNonDigits = function (raw) {
-		let result = '';
-		for (let i = 0; i < raw.length; i += 1) {
-			const ch = raw.charAt(i);
-			if (ch >= '0' && ch <= '9') {
-				result += ch;
-			}
-		}
-		return result;
-	};
-
-	const isValidIndonesianPhone = function (raw) {
+	const getPhoneValidationError = function (raw) {
 		const trimmed = raw.trim();
-		if (!trimmed) return false;
+		if (!trimmed) {
+			return 'Kolom ini wajib diisi.';
+		}
 
 		for (let i = 0; i < trimmed.length; i += 1) {
 			const ch = trimmed.charAt(i);
 			if (ch < '0' || ch > '9') {
-				return false;
+				return 'Wajib angka (contoh: 081234567890)';
 			}
 		}
 
 		if (trimmed.length < 9 || trimmed.length > 15) {
-			return false;
+			return 'Nomor tidak valid (contoh: 081234567890)';
 		}
 
-		return trimmed.startsWith('08') || trimmed.startsWith('628');
+		if (!trimmed.startsWith('08') && !trimmed.startsWith('628')) {
+			return 'Nomor tidak valid (contoh: 081234567890)';
+		}
+
+		return '';
 	};
 
 	if (sidebarForm) {
@@ -205,6 +200,11 @@
 
 		const validateField = function (field) {
 			const val = field.value.trim();
+			if (field.name === 'no_hp') {
+				const phoneErr = getPhoneValidationError(val);
+				setFieldError(field, phoneErr);
+				return !phoneErr;
+			}
 			if (!val) {
 				setFieldError(field, 'Kolom ini wajib diisi.');
 				return false;
@@ -213,23 +213,9 @@
 				setFieldError(field, 'Format email tidak valid (contoh: nama@perusahaan.com).');
 				return false;
 			}
-			if (field.name === 'no_hp' && !isValidIndonesianPhone(val)) {
-				setFieldError(field, 'Masukkan nomor HP angka murni 9–15 digit diawali 08 atau 628.');
-				return false;
-			}
 			setFieldError(field, '');
 			return true;
 		};
-
-		const sidebarPhoneInput = sidebarForm.elements.no_hp;
-		if (sidebarPhoneInput) {
-			sidebarPhoneInput.addEventListener('input', function () {
-				const cleaned = stripNonDigits(sidebarPhoneInput.value);
-				if (sidebarPhoneInput.value !== cleaned) {
-					sidebarPhoneInput.value = cleaned;
-				}
-			});
-		}
 
 		fields.forEach(function (field) {
 			field.addEventListener('blur', function () {
@@ -270,9 +256,9 @@
 				if (firstInvalid) firstInvalid.focus();
 				if (typeof window.fcShowToast === 'function') {
 					window.fcShowToast(
-						'error',
 						'Periksa Data Anda',
-						'Mohon lengkapi seluruh kolom wajib dengan format yang benar.'
+						'Mohon lengkapi seluruh kolom wajib dengan format yang benar.',
+						'error'
 					);
 				}
 				return;
@@ -303,7 +289,7 @@
 					? 'No. Ref: ' + refCode
 					: msg || 'Tim Fresh Consultant akan segera menghubungi Anda.';
 				if (typeof window.fcShowToast === 'function') {
-					window.fcShowToast('success', 'Pendaftaran Berhasil', subtext);
+					window.fcShowToast('Pendaftaran Berhasil', subtext, 'success');
 				}
 			};
 
@@ -346,15 +332,15 @@
 							? json.data.message
 							: 'Terjadi kendala saat mengirim pendaftaran. Silakan coba lagi.';
 					if (typeof window.fcShowToast === 'function') {
-						window.fcShowToast('error', 'Pendaftaran Gagal', errMsg);
+						window.fcShowToast('Pendaftaran Gagal', errMsg, 'error');
 					}
 				})
 				.catch(function () {
 					if (typeof window.fcShowToast === 'function') {
 						window.fcShowToast(
-							'error',
 							'Koneksi Terputus',
-							'Gagal menghubungi server. Silakan periksa koneksi Anda.'
+							'Gagal menghubungi server. Silakan periksa koneksi Anda.',
+							'error'
 						);
 					}
 				})
