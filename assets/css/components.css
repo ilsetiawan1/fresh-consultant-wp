@@ -1,6 +1,6 @@
 /* ==========================================================================
    Shared UI Components — Fresh Consultant WordPress Theme
-   (Buttons, Badges, Fallback Card, Toast Notifications)
+   (Buttons, Badges, Fallback Card, Toast Notifications, Reusable Training Card)
    ========================================================================== */
 
 /* Buttons */
@@ -184,5 +184,176 @@
 	to {
 		opacity: 1;
 		transform: translateY(0) scale(1);
+	}
+}
+
+
+/* ==========================================================================
+   Reusable Horizontal Training Card Grid (3 -> 2 -> 1 cols)
+   Dipakai di Halaman Katalog & Rekomendasi Halaman Detail
+   ========================================================================== */
+.fc-training-grid {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1.25rem;
+}
+
+.fc-training-card {
+	background-color: var(--fc-bg-white);
+	border: 1px solid rgba(226, 232, 240, 0.9);
+	border-radius: var(--fc-radius-md);
+	box-shadow: var(--fc-shadow-sm);
+	transition: transform var(--fc-duration-base) var(--fc-ease),
+		box-shadow var(--fc-duration-base) var(--fc-ease),
+		border-color var(--fc-duration-base) var(--fc-ease),
+		opacity 360ms var(--fc-ease);
+}
+
+.fc-training-card:hover {
+	transform: translateY(-4px);
+	box-shadow: var(--fc-shadow-md);
+	border-color: rgba(0, 30, 154, 0.22);
+}
+
+/* Scroll-Reveal Stagger & Filter Update Transition */
+.fc-motion-ready .fc-training-card.is-reveal-pending {
+	opacity: 0;
+	transform: translateY(16px);
+}
+
+.fc-motion-ready .fc-training-card.is-revealed {
+	opacity: 1;
+	transform: translateY(0);
+	transition-delay: var(--fc-stagger-delay, 0ms);
+}
+
+.fc-motion-ready .fc-training-card.is-revealed:hover {
+	transform: translateY(-4px);
+	transition-delay: 0ms;
+}
+
+.fc-training-grid.is-updating .fc-training-card:not([hidden]) {
+	animation: fcCardSoftEnter 260ms var(--fc-ease) both;
+}
+
+@keyframes fcCardSoftEnter {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.fc-training-card__link {
+	display: flex;
+	align-items: center;
+	gap: 0.875rem;
+	padding: 0.75rem;
+	height: 100%;
+}
+
+.fc-training-card__media {
+	position: relative;
+	flex: 0 0 108px;
+	width: 108px;
+	height: 86px;
+	border-radius: var(--fc-radius-sm);
+	overflow: hidden;
+	background-color: var(--fc-bg-subtle);
+}
+
+.fc-training-card__img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 320ms var(--fc-ease);
+}
+
+.fc-training-card:hover .fc-training-card__img {
+	transform: scale(1.04);
+}
+
+.fc-training-card__badge {
+	position: absolute;
+	top: 6px;
+	left: 6px;
+	z-index: 2;
+	padding: 0.16rem 0.55rem;
+	font-size: 0.6875rem;
+	font-weight: 700;
+	line-height: 1.3;
+	box-shadow: 0 2px 6px rgba(0, 30, 154, 0.25);
+}
+
+.fc-training-card__body {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.fc-training-card__title {
+	margin: 0;
+	font-size: 0.875rem;
+	font-weight: 700;
+	line-height: 1.38;
+	color: var(--fc-text-primary);
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.fc-training-card__meta {
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: var(--fc-fs-xs);
+	color: var(--fc-text-muted);
+}
+
+.fc-training-card__sep {
+	color: var(--fc-border-strong);
+}
+
+.fc-training-card__date {
+	margin: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: var(--fc-fs-xs);
+	color: var(--fc-text-muted);
+}
+
+.fc-training-card__date-icon {
+	flex-shrink: 0;
+	color: #94a3b8;
+}
+
+/* Reusable Training Card Responsive Rules */
+@media (max-width: 1024px) {
+	.fc-training-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 767px) {
+	.fc-training-grid {
+		grid-template-columns: 1fr;
+		gap: 0.9rem;
+	}
+
+	.fc-training-card__media {
+		flex: 0 0 96px;
+		width: 96px;
+		height: 80px;
 	}
 }

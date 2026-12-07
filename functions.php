@@ -95,10 +95,23 @@ function fc_enqueue_assets(): void {
 		null
 	);
 
-	// Modular CSS.
+	// Modular CSS global.
 	wp_enqueue_style( 'fc-tokens', FC_THEME_URI . '/assets/css/tokens.css', array( 'fc-google-fonts' ), FC_THEME_VERSION );
 	wp_enqueue_style( 'fc-layout', FC_THEME_URI . '/assets/css/layout.css', array( 'fc-tokens' ), FC_THEME_VERSION );
 	wp_enqueue_style( 'fc-components', FC_THEME_URI . '/assets/css/components.css', array( 'fc-layout' ), FC_THEME_VERSION );
+
+	// CSS khusus halaman (dimuat secara kondisional agar tetap ringan).
+	if ( is_front_page() && file_exists( FC_THEME_DIR . '/assets/css/pages/catalog.css' ) ) {
+		wp_enqueue_style( 'fc-catalog-page', FC_THEME_URI . '/assets/css/pages/catalog.css', array( 'fc-components' ), FC_THEME_VERSION );
+	}
+
+	if ( is_page_template( 'page-detail-pelatihan.php' ) && file_exists( FC_THEME_DIR . '/assets/css/pages/detail-pelatihan.css' ) ) {
+		wp_enqueue_style( 'fc-detail-page', FC_THEME_URI . '/assets/css/pages/detail-pelatihan.css', array( 'fc-components' ), FC_THEME_VERSION );
+	}
+
+	if ( is_page_template( 'page-pendaftaran.php' ) && file_exists( FC_THEME_DIR . '/assets/css/pages/pendaftaran.css' ) ) {
+		wp_enqueue_style( 'fc-pendaftaran-page', FC_THEME_URI . '/assets/css/pages/pendaftaran.css', array( 'fc-components' ), FC_THEME_VERSION );
+	}
 
 	// Core JS.
 	wp_enqueue_script( 'fc-main', FC_THEME_URI . '/assets/js/main.js', array(), FC_THEME_VERSION, true );
