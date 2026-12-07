@@ -14,8 +14,9 @@
 	const header = document.querySelector('[data-fc-header]');
 	const menuToggle = document.querySelector('[data-fc-menu-toggle]');
 	const mobileDrawer = document.getElementById('fc-mobile-drawer');
+	const drawerBackdrop = document.querySelector('[data-fc-drawer-backdrop]');
 	const searchToggle = document.querySelector('[data-fc-search-toggle]');
-	const quickSearch = document.getElementById('fc-quick-search');
+	const searchModal = document.querySelector('[data-fc-search-modal]');
 	const quickSearchInput = document.getElementById('fc-quick-search-input');
 	const dropdowns = document.querySelectorAll('[data-fc-dropdown]');
 
@@ -75,54 +76,242 @@
 	});
 
 	/* ----------------------------------------------------------------------
-	   3. Mobile Navigation Drawer
+	   3. Scroll Lock Helper (Kompensasi Lebar Scrollbar) & Slide-Over Drawer
 	   ---------------------------------------------------------------------- */
+	let isScrollLocked = false;
+
+	const syncOverlayScrollLock = function () {
+		const drawerOpen = Boolean(mobileDrawer && mobileDrawer.classList.contains('is-open'));
+		const searchOpen = Boolean(searchModal && searchModal.classList.contains('is-open'));
+		const shouldLock = drawerOpen || searchOpen;
+
+		if (shouldLock && !isScrollLocked) {
+			const beforeWidth = document.documentElement.clientWidth;
+			document.body.classList.toggle('fc-drawer-open', drawerOpen);
+			document.body.classList.toggle('fc-search-open', searchOpen);
+			const afterWidth = document.documentElement.clientWidth;
+			const widthDiff = Math.max(0, afterWidth - beforeWidth);
+
+			if (widthDiff > 0) {
+				document.body.style.paddingRight = widthDiff + 'px';
+				if (header) {
+					header.style.paddingRight = widthDiff + 'px';
+				}
+			}
+			isScrollLocked = true;
+			return;
+		}
+
+		document.body.classList.toggle('fc-drawer-open', drawerOpen);
+		document.body.classList.toggle('fc-search-open', searchOpen);
+
+		if (!shouldLock && isScrollLocked) {
+			document.body.style.paddingRight = '';
+			if (header) {
+				header.style.paddingRight = '';
+			}
+			isScrollLocked = false;
+		}
+	};
+
 	const setMobileMenuOpen = function (open) {
 		if (!menuToggle || !mobileDrawer) return;
 		menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-		mobileDrawer.hidden = !open;
+		mobileDrawer.classList.toggle('is-open', open);
+		mobileDrawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+		if (open) {
+			mobileDrawer.removeAttribute('inert');
+		} else {
+			mobileDrawer.setAttribute('inert', '');
+		}
+		if (drawerBackdrop) {
+			drawerBackdrop.classList.toggle('is-open', open);
+			drawerBackdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
+		}
+		syncOverlayScrollLock();
 	};
 
 	if (menuToggle && mobileDrawer) {
 		menuToggle.addEventListener('click', function () {
 			const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
-			if (!isOpen && quickSearch && !quickSearch.hidden) {
+			if (!isOpen && searchModal && searchModal.classList.contains('is-open')) {
 				setQuickSearchOpen(false);
 			}
 			setMobileMenuOpen(!isOpen);
 		});
+
+		if (drawerBackdrop) {
+			drawerBackdrop.addEventListener('click', function () {
+				setMobileMenuOpen(false);
+			});
+		}
 
 		mobileDrawer.querySelectorAll('a').forEach(function (link) {
 			link.addEventListener('click', function () {
 				setMobileMenuOpen(false);
 			});
 		});
+
+		window.addEventListener(
+			'resize',
+			function () {
+				if (window.innerWidth > 960 && mobileDrawer.classList.contains('is-open')) {
+					setMobileMenuOpen(false);
+				}
+			},
+			{ passive: true }
+		);
 	}
 
 	/* ----------------------------------------------------------------------
-	   4. Quick Search Bar Toggle
+	   4. Centered Search Modal Overlay + Live Search Preview (0% RegEx)
 	   ---------------------------------------------------------------------- */
+	let searchIndex = [];
+	const searchResultsList = searchModal ? searchModal.querySelector('[data-fc-search-results]') : null;
+	const searchEmptyMsg = searchModal ? searchModal.querySelector('[data-fc-search-empty]') : null;
+	const searchSectionLabel = searchModal ? searchModal.querySelector('[data-fc-search-label]') : null;
+
+	if (searchModal) {
+		try {
+			const rawJson = searchModal.getAttribute('data-fc-search-index');
+			if (rawJson) {
+				const parsed = JSON.parse(rawJson);
+				if (Array.isArray(parsed)) {
+					searchIndex = parsed;
+				}
+			}
+		} catch (err) {
+			searchIndex = [];
+		}
+	}
+
+	const renderSearchPreview = function (rawQuery) {
+		if (!searchResultsList) return;
+
+		const query = (rawQuery || '').trim().toLowerCase();
+		const matches = [];
+
+		for (let i = 0; i < searchIndex.length; i += 1) {
+			const item = searchIndex[i];
+			if (!query) {
+				matches.push(item);
+			} else {
+				const haystack = (
+					(item.judul || '') +
+					' ' +
+					(item.kategori || '') +
+					' ' +
+					(item.metode || '') +
+					' ' +
+					(item.lokasi || '')
+				).toLowerCase();
+				if (haystack.indexOf(query) !== -1) {
+					matches.push(item);
+				}
+			}
+			if (matches.length >= 5) break;
+		}
+
+		searchResultsList.innerHTML = '';
+
+		if (searchSectionLabel) {
+			searchSectionLabel.textContent = query ? 'Hasil Pencarian (' + matches.length + ')' : 'Pelatihan Populer';
+		}
+
+		if (searchEmptyMsg) {
+			searchEmptyMsg.hidden = matches.length > 0;
+		}
+
+		const fragment = document.createDocumentFragment();
+		matches.forEach(function (item) {
+			const li = document.createElement('li');
+
+			const link = document.createElement('a');
+			link.className = 'fc-search-result-item';
+			link.href = item.url || '#';
+
+			const info = document.createElement('span');
+			info.className = 'fc-search-result-item__info';
+
+			const title = document.createElement('span');
+			title.className = 'fc-search-result-item__title';
+			title.textContent = item.judul || '';
+
+			const meta = document.createElement('span');
+			meta.className = 'fc-search-result-item__meta';
+			meta.textContent = (item.kategori || '') + ' | ' + (item.lokasi || '');
+
+			info.appendChild(title);
+			info.appendChild(meta);
+
+			const badge = document.createElement('span');
+			badge.className = 'fc-search-result-item__badge';
+			badge.textContent = item.metode || '';
+
+			link.appendChild(info);
+			link.appendChild(badge);
+			li.appendChild(link);
+			fragment.appendChild(li);
+		});
+
+		searchResultsList.appendChild(fragment);
+	};
+
 	const setQuickSearchOpen = function (open) {
-		if (!searchToggle || !quickSearch) return;
-		searchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-		quickSearch.hidden = !open;
-		if (open && quickSearchInput) {
-			quickSearchInput.focus();
+		if (!searchModal) return;
+		if (searchToggle) {
+			searchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+		}
+		searchModal.classList.toggle('is-open', open);
+		searchModal.setAttribute('aria-hidden', open ? 'false' : 'true');
+		syncOverlayScrollLock();
+
+		if (open) {
+			renderSearchPreview(quickSearchInput ? quickSearchInput.value : '');
+			if (quickSearchInput) {
+				window.setTimeout(function () {
+					quickSearchInput.focus();
+				}, 40);
+			}
 		}
 	};
 
-	if (searchToggle && quickSearch) {
+	if (searchToggle && searchModal) {
 		searchToggle.addEventListener('click', function () {
-			const isOpen = searchToggle.getAttribute('aria-expanded') === 'true';
-			if (!isOpen && mobileDrawer && !mobileDrawer.hidden) {
+			const isOpen = searchModal.classList.contains('is-open');
+			if (!isOpen && mobileDrawer && mobileDrawer.classList.contains('is-open')) {
 				setMobileMenuOpen(false);
 			}
 			setQuickSearchOpen(!isOpen);
 		});
+
+		searchModal.querySelectorAll('[data-fc-search-close]').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				setQuickSearchOpen(false);
+			});
+		});
+
+		if (quickSearchInput) {
+			quickSearchInput.addEventListener('input', function () {
+				renderSearchPreview(quickSearchInput.value);
+			});
+		}
 	}
 
-	// Tutup overlay dengan tombol Escape
+	// Shortcut Ctrl+K / Cmd+K & Escape untuk menutup overlay
 	document.addEventListener('keydown', function (e) {
+		if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+			if (searchModal) {
+				e.preventDefault();
+				const isOpen = searchModal.classList.contains('is-open');
+				if (!isOpen && mobileDrawer && mobileDrawer.classList.contains('is-open')) {
+					setMobileMenuOpen(false);
+				}
+				setQuickSearchOpen(!isOpen);
+			}
+			return;
+		}
+
 		if (e.key === 'Escape') {
 			closeAllDropdowns();
 			setMobileMenuOpen(false);

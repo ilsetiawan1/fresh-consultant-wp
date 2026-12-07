@@ -1,0 +1,586 @@
+/* ==========================================================================
+   Halaman Detail Pelatihan (Design1.0)
+   Dimuat secara kondisional melalui functions.php pada page-detail-pelatihan.php.
+   ========================================================================== */
+
+:root {
+	--fc-tabs-height: 54px;
+}
+
+/* --------------------------------------------------------------------------
+   1. Hero Detail 2 Kolom
+   -------------------------------------------------------------------------- */
+.fc-detail-hero {
+	background-color: var(--fc-bg-white);
+	padding: 3rem 0 3.25rem;
+}
+
+.fc-detail-hero__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+	align-items: center;
+	gap: 3rem;
+}
+
+.fc-detail-hero__content {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+}
+
+.fc-detail-hero__title {
+	margin: 0;
+	font-size: clamp(1.5rem, 2.7vw, 2.25rem);
+	font-weight: 700;
+	line-height: 1.28;
+	letter-spacing: -0.015em;
+	color: var(--fc-text-primary);
+	animation: fcDetailFadeUp 460ms var(--fc-ease) both;
+}
+
+.fc-detail-cert-banner {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.65rem;
+	padding: 0.75rem 1rem;
+	background-color: var(--fc-primary-soft);
+	border: 1px solid rgba(0, 30, 154, 0.12);
+	border-radius: var(--fc-radius-sm);
+	font-size: var(--fc-fs-sm);
+	font-weight: 600;
+	color: var(--fc-primary);
+	line-height: 1.45;
+	animation: fcDetailFadeUp 480ms var(--fc-ease) 90ms both;
+}
+
+.fc-detail-cert-banner__icon {
+	flex-shrink: 0;
+	color: var(--fc-primary);
+}
+
+.fc-detail-hero__actions {
+	margin-top: 0.25rem;
+	animation: fcDetailFadeUp 500ms var(--fc-ease) 160ms both;
+}
+
+.fc-detail-hero__cta {
+	padding-inline: 1.75rem;
+}
+
+.fc-detail-hero__media {
+	border-radius: var(--fc-radius-lg);
+	overflow: hidden;
+	box-shadow: var(--fc-shadow-md);
+	background-color: var(--fc-bg-subtle);
+	animation: fcDetailFadeUp 540ms var(--fc-ease) 100ms both;
+}
+
+.fc-detail-hero__img {
+	width: 100%;
+	aspect-ratio: 16 / 11;
+	object-fit: cover;
+}
+
+@keyframes fcDetailFadeUp {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* --------------------------------------------------------------------------
+   2. Info Strip 3 Kolom (Tanggal, Metode, Lokasi)
+   -------------------------------------------------------------------------- */
+.fc-detail-meta-strip {
+	background-color: var(--fc-bg-subtle);
+	border-top: 1px solid var(--fc-border);
+	border-bottom: 1px solid var(--fc-border);
+	padding: 1.5rem 0;
+}
+
+.fc-detail-meta-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1.5rem;
+	max-width: 720px;
+}
+
+.fc-detail-meta-item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 0.5rem;
+	animation: fcDetailFadeUp 460ms var(--fc-ease) both;
+}
+
+.fc-detail-meta-item:nth-child(1) {
+	animation-delay: 180ms;
+}
+
+.fc-detail-meta-item:nth-child(2) {
+	animation-delay: 240ms;
+}
+
+.fc-detail-meta-item:nth-child(3) {
+	animation-delay: 300ms;
+}
+
+/* Scroll-Reveal Utility untuk Blok Konten Detail */
+.fc-motion-ready .fc-reveal-item.is-reveal-pending {
+	opacity: 0;
+	transform: translateY(16px);
+}
+
+.fc-motion-ready .fc-reveal-item.is-revealed {
+	opacity: 1;
+	transform: translateY(0);
+	transition: opacity 420ms var(--fc-ease), transform 420ms var(--fc-ease);
+	transition-delay: var(--fc-stagger-delay, 0ms);
+}
+
+.fc-detail-meta-item__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--fc-text-secondary);
+}
+
+.fc-detail-meta-item__text {
+	font-size: var(--fc-fs-sm);
+	font-weight: 500;
+	color: var(--fc-text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   3. Sticky Anchor Tabs (Langsung di dalam <main> agar sticky sepanjang halaman)
+   -------------------------------------------------------------------------- */
+.fc-detail-tabs {
+	position: sticky;
+	top: calc(var(--fc-header-height) + var(--fc-admin-bar-offset, 0px));
+	z-index: 800;
+	background-color: var(--fc-bg-white);
+	border-bottom: 1px solid var(--fc-border);
+	box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.fc-detail-tabs__list {
+	display: flex;
+	align-items: center;
+	gap: 1.75rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+}
+
+.fc-detail-tabs__list::-webkit-scrollbar {
+	display: none;
+}
+
+.fc-detail-tabs__item {
+	flex-shrink: 0;
+}
+
+.fc-detail-tabs__link {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--fc-tabs-height);
+	padding: 0.75rem 0.15rem;
+	font-size: var(--fc-fs-sm);
+	font-weight: 500;
+	color: var(--fc-text-muted);
+	white-space: nowrap;
+	transition: color var(--fc-duration-fast) var(--fc-ease);
+}
+
+.fc-detail-tabs__link::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 2.5px;
+	background-color: var(--fc-primary);
+	border-radius: 2px 2px 0 0;
+	transform: scaleX(0);
+	transition: transform var(--fc-duration-fast) var(--fc-ease);
+}
+
+.fc-detail-tabs__link:hover,
+.fc-detail-tabs__link.is-active {
+	color: var(--fc-primary);
+	font-weight: 600;
+}
+
+.fc-detail-tabs__link.is-active::after {
+	transform: scaleX(1);
+}
+
+/* --------------------------------------------------------------------------
+   4. Layout Konten Utama 2 Kolom (Tanpa overflow: hidden agar sticky bekerja)
+   -------------------------------------------------------------------------- */
+.fc-detail-body {
+	background-color: var(--fc-bg-white);
+	padding: 2.75rem 0 4rem;
+}
+
+.fc-detail-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 360px;
+	align-items: start;
+	gap: 2.75rem;
+}
+
+.fc-detail-main {
+	display: flex;
+	flex-direction: column;
+	gap: 2.75rem;
+	min-width: 0;
+}
+
+.fc-detail-section {
+	scroll-margin-top: calc(
+		var(--fc-header-height) + var(--fc-admin-bar-offset, 0px) + var(--fc-tabs-height) + 1.5rem
+	);
+}
+
+.fc-detail-section__title {
+	margin: 0 0 1.25rem;
+	font-size: var(--fc-fs-xl);
+	font-weight: 700;
+	color: var(--fc-text-primary);
+}
+
+.fc-detail-overview__text p {
+	margin: 0;
+	font-size: 0.9375rem;
+	line-height: 1.8;
+	color: var(--fc-text-secondary);
+	text-align: left;
+}
+
+/* Accordion Modul Kurikulum */
+.fc-accordion-list {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.fc-accordion {
+	background-color: var(--fc-bg-page);
+	border: 1px solid var(--fc-border);
+	border-radius: var(--fc-radius-md);
+	transition: border-color var(--fc-duration-fast) var(--fc-ease),
+		box-shadow var(--fc-duration-fast) var(--fc-ease);
+}
+
+.fc-accordion.is-open {
+	border-color: rgba(0, 30, 154, 0.18);
+	box-shadow: var(--fc-shadow-xs);
+}
+
+.fc-accordion__heading {
+	margin: 0;
+}
+
+.fc-accordion__trigger {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	width: 100%;
+	min-height: 52px;
+	padding: 0.95rem 1.25rem;
+	background: transparent;
+	border: 0;
+	text-align: left;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: var(--fc-text-primary);
+}
+
+.fc-accordion__trigger:hover {
+	color: var(--fc-primary);
+}
+
+.fc-accordion__chevron {
+	flex-shrink: 0;
+	color: var(--fc-text-muted);
+	transition: transform var(--fc-duration-base) var(--fc-ease);
+}
+
+.fc-accordion:not(.is-open) .fc-accordion__chevron {
+	transform: rotate(180deg);
+}
+
+.fc-accordion__panel {
+	padding: 0 1.25rem 0.5rem;
+	border-top: 1px solid var(--fc-border);
+}
+
+.fc-accordion:not(.is-open) .fc-accordion__panel {
+	display: none;
+}
+
+/* Box Daftar Checklist (Persyaratan, Fasilitas, Training Method) */
+.fc-detail-box {
+	background-color: var(--fc-bg-page);
+	border: 1px solid var(--fc-border);
+	border-radius: var(--fc-radius-md);
+	padding: 0.25rem 1.25rem;
+}
+
+.fc-detail-check-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.fc-detail-check-list__item {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	padding: 0.85rem 0;
+	font-size: var(--fc-fs-sm);
+	line-height: 1.55;
+	color: var(--fc-text-secondary);
+	border-bottom: 1px solid var(--fc-border);
+}
+
+.fc-detail-check-list__item:last-child {
+	border-bottom: 0;
+}
+
+.fc-detail-check-list__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin-top: 0.15rem;
+	color: var(--fc-primary);
+	flex-shrink: 0;
+}
+
+/* Tabel Jadwal Pelatihan Tersedia */
+.fc-table-responsive {
+	width: 100%;
+	overflow-x: auto;
+	border: 1px solid var(--fc-border);
+	border-radius: var(--fc-radius-md);
+	background-color: var(--fc-bg-white);
+}
+
+.fc-schedule-table {
+	width: 100%;
+	min-width: 480px;
+	border-collapse: collapse;
+	font-size: var(--fc-fs-sm);
+	text-align: left;
+}
+
+.fc-schedule-table thead th {
+	background-color: var(--fc-navy-table);
+	color: var(--fc-text-inverse);
+	font-weight: 600;
+	padding: 0.9rem 1.25rem;
+}
+
+.fc-schedule-table tbody td {
+	padding: 0.95rem 1.25rem;
+	color: var(--fc-text-secondary);
+	border-top: 1px solid var(--fc-border);
+}
+
+.fc-schedule-table tbody tr:hover {
+	background-color: var(--fc-bg-page);
+}
+
+/* --------------------------------------------------------------------------
+   5. Sticky Sidebar Form Pendaftaran Cepat
+   -------------------------------------------------------------------------- */
+.fc-detail-sidebar {
+	position: sticky;
+	top: calc(
+		var(--fc-header-height) + var(--fc-admin-bar-offset, 0px) + var(--fc-tabs-height) + 1.5rem
+	);
+}
+
+.fc-sidebar-card {
+	background-color: var(--fc-bg-white);
+	border: 1px solid var(--fc-border);
+	border-radius: var(--fc-radius-lg);
+	padding: 1.5rem;
+	box-shadow: var(--fc-shadow-sm);
+}
+
+.fc-quick-form {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.fc-field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+}
+
+.fc-field__label {
+	font-size: var(--fc-fs-xs);
+	font-weight: 600;
+	color: var(--fc-text-primary);
+}
+
+.fc-field__req {
+	color: var(--fc-error);
+}
+
+.fc-field__input {
+	width: 100%;
+	min-height: 44px;
+	padding: 0.6rem 1rem;
+	background-color: var(--fc-bg-white);
+	border: 1px solid var(--fc-border);
+	border-radius: var(--fc-radius-pill);
+	font-size: var(--fc-fs-sm);
+	color: var(--fc-text-primary);
+	transition: border-color var(--fc-duration-fast) var(--fc-ease),
+		box-shadow var(--fc-duration-fast) var(--fc-ease);
+}
+
+.fc-field__textarea {
+	min-height: 88px;
+	padding: 0.75rem 1rem;
+	border-radius: var(--fc-radius-md);
+	resize: vertical;
+}
+
+.fc-field__input::placeholder {
+	color: #94a3b8;
+}
+
+.fc-field__input:focus {
+	outline: none;
+	border-color: var(--fc-primary-accent);
+	box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
+
+.fc-field__input.is-invalid {
+	border-color: var(--fc-error);
+	background-color: #fffafa;
+}
+
+.fc-field__error {
+	font-size: 0.75rem;
+	color: var(--fc-error);
+	line-height: 1.35;
+}
+
+.fc-field__error:empty {
+	display: none;
+}
+
+.fc-quick-form__submit {
+	margin-top: 0.35rem;
+}
+
+/* --------------------------------------------------------------------------
+   6. Seksi Rekomendasi: Pelatihan yang Mungkin Anda Butuhkan
+   -------------------------------------------------------------------------- */
+.fc-detail-related {
+	background-color: var(--fc-bg-page);
+	border-top: 1px solid var(--fc-border);
+	padding: 3.5rem 0 4.5rem;
+}
+
+.fc-detail-related__title {
+	margin: 0 0 1.75rem;
+	font-size: var(--fc-fs-2xl);
+	font-weight: 700;
+	color: var(--fc-text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   7. Responsive Rules (Tablet <= 1024px & Mobile <= 767px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+	.fc-detail-hero__grid {
+		grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+		gap: 2rem;
+	}
+
+	.fc-detail-layout {
+		grid-template-columns: 1fr;
+		gap: 2.5rem;
+	}
+
+	.fc-detail-sidebar {
+		position: static;
+	}
+}
+
+@media (max-width: 767px) {
+	.fc-detail-hero {
+		padding: 2rem 0 2.25rem;
+	}
+
+	.fc-detail-hero__grid {
+		grid-template-columns: 1fr;
+		gap: 1.5rem;
+	}
+
+	.fc-detail-hero__cta {
+		width: 100%;
+	}
+
+	.fc-detail-meta-strip {
+		padding: 1.15rem 0;
+	}
+
+	.fc-detail-meta-grid {
+		grid-template-columns: 1fr;
+		gap: 0.85rem;
+	}
+
+	.fc-detail-meta-item {
+		flex-direction: row;
+		text-align: left;
+		gap: 0.75rem;
+	}
+
+	.fc-detail-tabs__list {
+		gap: 1.25rem;
+	}
+
+	.fc-detail-body {
+		padding: 2rem 0 3rem;
+	}
+
+	.fc-detail-main {
+		gap: 2.25rem;
+	}
+
+	.fc-accordion__trigger {
+		padding: 0.85rem 1rem;
+	}
+
+	.fc-accordion__panel,
+	.fc-detail-box {
+		padding-inline: 1rem;
+	}
+
+	.fc-sidebar-card {
+		padding: 1.25rem;
+	}
+
+	.fc-detail-related {
+		padding: 2.75rem 0 3.5rem;
+	}
+}
