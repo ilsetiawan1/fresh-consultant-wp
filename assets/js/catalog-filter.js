@@ -9,7 +9,13 @@
 	const catalogRoot = document.querySelector('[data-fc-catalog]');
 	if (!catalogRoot) return;
 
-	const PER_PAGE = 12;
+	const mobileMediaQuery = window.matchMedia('(max-width: 767px)');
+	const tabletMediaQuery = window.matchMedia('(min-width: 768px) and (max-width: 1023px)');
+	const getPerPage = function () {
+		if (mobileMediaQuery.matches) return 6;
+		if (tabletMediaQuery.matches) return 8;
+		return 15;
+	};
 	const prefersReducedMotion =
 		window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -36,6 +42,11 @@
 	const sortSelect = catalogRoot.querySelector('[data-fc-filter-sort]');
 	const resetButtons = catalogRoot.querySelectorAll('[data-fc-filter-reset]');
 	const emptyState = catalogRoot.querySelector('[data-fc-catalog-empty]');
+	const filterModalOpenBtn = catalogRoot.querySelector('[data-fc-filter-modal-open]');
+	const filterModalCloseBtns = catalogRoot.querySelectorAll('[data-fc-filter-modal-close]');
+	const filterSheet = catalogRoot.querySelector('[data-fc-filter-sheet]');
+	const filterBackdrop = catalogRoot.querySelector('.fc-filter-backdrop');
+	const filterCountBadge = catalogRoot.querySelector('[data-fc-filter-count]');
 
 	const sectionKeys = ['sertifikasi', 'non-sertifikasi'];
 	const sections = {};
@@ -83,11 +94,23 @@
 	};
 
 	const syncSelectHighlights = function () {
+		let dropdownActiveCount = 0;
 		selectElements.forEach(function (sel) {
-			sel.classList.toggle('is-active', Boolean(sel.value));
+			const hasVal = Boolean(sel.value);
+			sel.classList.toggle('is-active', hasVal);
+			if (hasVal) dropdownActiveCount += 1;
 		});
 		if (sortSelect) {
-			sortSelect.classList.toggle('is-active', sortSelect.value !== 'default');
+			const sortChanged = sortSelect.value !== 'default';
+			sortSelect.classList.toggle('is-active', sortChanged);
+			if (sortChanged) dropdownActiveCount += 1;
+		}
+		if (filterCountBadge) {
+			filterCountBadge.textContent = String(dropdownActiveCount);
+			filterCountBadge.hidden = dropdownActiveCount === 0;
+		}
+		if (filterModalOpenBtn) {
+			filterModalOpenBtn.classList.toggle('has-active-filters', dropdownActiveCount > 0);
 		}
 		const active = isFilterActive();
 		resetButtons.forEach(function (btn) {
@@ -195,16 +218,17 @@
 		const sec = sections[key];
 		if (!sec) return 0;
 
+		const perPage = getPerPage();
 		const matched = sec.cards.filter(cardMatches).sort(compareCards);
 		const total = matched.length;
-		const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+		const totalPages = Math.max(1, Math.ceil(total / perPage));
 
 		if (sec.page > totalPages) {
 			sec.page = 1;
 		}
 
-		const start = (sec.page - 1) * PER_PAGE;
-		const end = start + PER_PAGE;
+		const start = (sec.page - 1) * perPage;
+		const end = start + perPage;
 
 		// Susun ulang urutan DOM sesuai sorting agar grid mengikuti urutan terbaru
 		const fragment = document.createDocumentFragment();
@@ -319,6 +343,54 @@
 
 			applyAllFilters(true, true);
 		});
+	});
+
+	/* Mobile Filter Bottom Sheet Modal */
+	const setFilterModalOpen = function (open) {
+		if (!filterSheet) return;
+		filterSheet.classList.toggle('is-open', open);
+		if (filterBackdrop) {
+			filterBackdrop.classList.toggle('is-open', open);
+			filterBackdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
+		}
+		if (filterModalOpenBtn) {
+			filterModalOpenBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+		}
+		document.body.classList.toggle('fc-filter-modal-open', open);
+	};
+
+	if (filterModalOpenBtn && filterSheet) {
+		filterModalOpenBtn.addEventListener('click', function () {
+			const isOpen = filterSheet.classList.contains('is-open');
+			setFilterModalOpen(!isOpen);
+		});
+
+		filterModalCloseBtns.forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				setFilterModalOpen(false);
+			});
+		});
+
+		document.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape' && filterSheet.classList.contains('is-open')) {
+				setFilterModalOpen(false);
+			}
+		});
+	}
+
+	// Re-render pagination otomatis saat viewport berpindah antar 3 breakpoint (Mobile 6 / Tablet 8 / Desktop 15)
+	const handleViewportChange = function () {
+		if (!mobileMediaQuery.matches) {
+			setFilterModalOpen(false);
+		}
+		applyAllFilters(true, false);
+	};
+	[mobileMediaQuery, tabletMediaQuery].forEach(function (mq) {
+		if (typeof mq.addEventListener === 'function') {
+			mq.addEventListener('change', handleViewportChange);
+		} else if (typeof mq.addListener === 'function') {
+			mq.addListener(handleViewportChange);
+		}
 	});
 
 	// Render awal saat halaman dibuka (menggunakan scroll-reveal stagger IntersectionObserver)

@@ -8,7 +8,14 @@
 }
 
 .fc-reg-section {
-	padding: 3.25rem 0 4.75rem;
+	display: flex;
+	align-items: center;
+	min-height: calc(100vh - var(--fc-header-height) - var(--fc-admin-bar-offset, 0px));
+	padding: 3rem 0;
+}
+
+.fc-reg-section > .fc-container {
+	width: 100%;
 }
 
 /* Main 2-Column Registration Card (tanpa overflow: hidden agar dropdown tidak terpotong) */
@@ -43,13 +50,15 @@
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
-	background: linear-gradient(180deg, #001033 0%, var(--fc-navy-panel) 48%, #0a2558 100%);
+	background: linear-gradient(180deg, #09214f 0%, #09214f 45%, #1b499e 100%);
 	color: var(--fc-text-inverse);
 	border-radius: 16px 0 0 16px;
 	overflow: hidden;
 }
 
 .fc-reg-visual__copy {
+	position: relative;
+	z-index: 2;
 	padding: 2.5rem 2rem 1.25rem;
 }
 
@@ -68,15 +77,18 @@
 }
 
 .fc-reg-visual__media {
+	position: relative;
 	margin-top: auto;
 	line-height: 0;
 }
 
 .fc-reg-visual__img {
+	display: block;
 	width: 100%;
 	height: auto;
-	object-fit: cover;
-	display: block;
+	margin-top: auto;
+	-webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%);
+	mask-image: linear-gradient(to bottom, transparent 0%, #000 22%);
 }
 
 /* --------------------------------------------------------------------------
@@ -502,7 +514,7 @@
    -------------------------------------------------------------------------- */
 @media (max-width: 900px) {
 	.fc-reg-section {
-		padding: 1.5rem 0 2.5rem;
+		padding: 2rem 0 2.5rem;
 	}
 
 	.fc-reg-card {
@@ -536,6 +548,12 @@
 }
 
 @media (max-width: 640px) {
+	.fc-reg-section {
+		display: block;
+		min-height: auto;
+		padding: 1.5rem 0 2.5rem;
+	}
+
 	.fc-reg-grid--2col {
 		grid-template-columns: 1fr;
 	}

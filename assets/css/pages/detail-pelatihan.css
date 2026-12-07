@@ -41,19 +41,21 @@
 .fc-detail-cert-banner {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.65rem;
-	padding: 0.75rem 1rem;
+	gap: 10px;
+	padding: 10px 16px;
 	background-color: var(--fc-primary-soft);
 	border: 1px solid rgba(0, 30, 154, 0.12);
-	border-radius: var(--fc-radius-sm);
-	font-size: var(--fc-fs-sm);
-	font-weight: 600;
+	border-radius: 10px;
+	font-size: 13px;
+	font-weight: 400;
 	color: var(--fc-primary);
-	line-height: 1.45;
+	line-height: 1.4;
 	animation: fcDetailFadeUp 480ms var(--fc-ease) 90ms both;
 }
 
 .fc-detail-cert-banner__icon {
+	width: 16px;
+	height: 16px;
 	flex-shrink: 0;
 	color: var(--fc-primary);
 }
@@ -582,5 +584,11 @@
 
 	.fc-detail-related {
 		padding: 2.75rem 0 3.5rem;
+	}
+}
+
+@media (max-width: 640px) {
+	.fc-detail-cert-banner {
+		font-size: 12.5px;
 	}
 }

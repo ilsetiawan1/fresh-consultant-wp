@@ -100,11 +100,6 @@ foreach ( fc_get_all_pelatihan() as $fc_item ) {
 							</a>
 						</li>
 						<li role="none">
-							<a class="fc-dropdown__link" role="menuitem" href="<?php echo esc_url( $detail_url ); ?>">
-								Detail Pelatihan (TKBT Tingkat 2)
-							</a>
-						</li>
-						<li role="none">
 							<a class="fc-dropdown__link" role="menuitem" href="<?php echo esc_url( $pendaftaran_url ); ?>">
 								Pendaftaran Pelatihan
 							</a>
@@ -235,7 +230,6 @@ foreach ( fc_get_all_pelatihan() as $fc_item ) {
 				<ul class="fc-mobile-nav__sub">
 					<li><a class="fc-mobile-nav__sublink" href="<?php echo esc_url( $home_url . '#sertifikasi' ); ?>">Program Sertifikasi</a></li>
 					<li><a class="fc-mobile-nav__sublink" href="<?php echo esc_url( $home_url . '#non-sertifikasi' ); ?>">Program Non Sertifikasi</a></li>
-					<li><a class="fc-mobile-nav__sublink" href="<?php echo esc_url( $detail_url ); ?>">Detail Pelatihan (TKBT Tingkat 2)</a></li>
 					<li><a class="fc-mobile-nav__sublink" href="<?php echo esc_url( $pendaftaran_url ); ?>">Pendaftaran Pelatihan</a></li>
 				</ul>
 			</li>

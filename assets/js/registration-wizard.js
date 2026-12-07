@@ -52,33 +52,28 @@
 		return inputEl.checkValidity();
 	};
 
-	const stripNonDigits = function (raw) {
-		let result = '';
-		for (let i = 0; i < raw.length; i += 1) {
-			const ch = raw.charAt(i);
-			if (ch >= '0' && ch <= '9') {
-				result += ch;
-			}
-		}
-		return result;
-	};
-
-	const isValidIndonesianPhone = function (raw) {
+	const getPhoneValidationError = function (raw) {
 		const trimmed = raw.trim();
-		if (!trimmed) return false;
+		if (!trimmed) {
+			return 'Kolom ini wajib diisi.';
+		}
 
 		for (let i = 0; i < trimmed.length; i += 1) {
 			const ch = trimmed.charAt(i);
 			if (ch < '0' || ch > '9') {
-				return false;
+				return 'Wajib angka (contoh: 081234567890)';
 			}
 		}
 
 		if (trimmed.length < 9 || trimmed.length > 15) {
-			return false;
+			return 'Nomor tidak valid (contoh: 081234567890)';
 		}
 
-		return trimmed.startsWith('08') || trimmed.startsWith('628');
+		if (!trimmed.startsWith('08') && !trimmed.startsWith('628')) {
+			return 'Nomor tidak valid (contoh: 081234567890)';
+		}
+
+		return '';
 	};
 
 	const setFieldError = function (fieldName, message) {
@@ -106,6 +101,12 @@
 		}
 
 		const val = (field.value || '').trim();
+		if (field.name === 'no_hp') {
+			const phoneErr = getPhoneValidationError(val);
+			setFieldError(field.name, phoneErr);
+			return !phoneErr;
+		}
+
 		if (field.required && !val) {
 			setFieldError(field.name, 'Kolom ini wajib diisi.');
 			return false;
@@ -121,11 +122,6 @@
 
 		if (field.name === 'email' && val && !isValidEmail(field)) {
 			setFieldError(field.name, 'Format email tidak valid (contoh: nama@perusahaan.com).');
-			return false;
-		}
-
-		if (field.name === 'no_hp' && val && !isValidIndonesianPhone(val)) {
-			setFieldError(field.name, 'Masukkan nomor HP angka murni 9–15 digit diawali 08 atau 628.');
 			return false;
 		}
 
@@ -153,9 +149,9 @@
 			firstInvalid.focus();
 			if (typeof window.fcShowToast === 'function') {
 				window.fcShowToast(
-					'error',
 					'Lengkapi Data Wajib',
-					'Mohon isi seluruh kolom wajib pada langkah ini dengan format yang benar.'
+					'Mohon isi seluruh kolom wajib pada langkah ini dengan format yang benar.',
+					'error'
 				);
 			}
 		}
@@ -257,17 +253,6 @@
 		}
 	};
 
-	/* Filter input No HP agar hanya angka 0-9 + live clear error */
-	const phoneInput = form.elements.no_hp;
-	if (phoneInput) {
-		phoneInput.addEventListener('input', function () {
-			const cleaned = stripNonDigits(phoneInput.value);
-			if (phoneInput.value !== cleaned) {
-				phoneInput.value = cleaned;
-			}
-		});
-	}
-
 	/* Live clear error on input/change */
 	form.querySelectorAll('input, select, textarea').forEach(function (field) {
 		field.addEventListener('blur', function () {
@@ -352,7 +337,7 @@
 					}
 
 					if (typeof window.fcShowToast === 'function') {
-						window.fcShowToast('success', 'Pendaftaran Berhasil', 'No. Ref: ' + refCode);
+						window.fcShowToast('Pendaftaran Berhasil', 'No. Ref: ' + refCode, 'success');
 					}
 					return;
 				}
@@ -385,15 +370,15 @@
 						: 'Terjadi kendala saat mengirim pendaftaran. Silakan coba lagi.';
 
 				if (typeof window.fcShowToast === 'function') {
-					window.fcShowToast('error', 'Pendaftaran Gagal', errMsg);
+					window.fcShowToast('Pendaftaran Gagal', errMsg, 'error');
 				}
 			})
 			.catch(function () {
 				if (typeof window.fcShowToast === 'function') {
 					window.fcShowToast(
-						'error',
 						'Koneksi Terputus',
-						'Gagal menghubungi server. Silakan periksa koneksi Anda.'
+						'Gagal menghubungi server. Silakan periksa koneksi Anda.',
+						'error'
 					);
 				}
 			})

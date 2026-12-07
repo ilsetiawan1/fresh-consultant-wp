@@ -100,15 +100,14 @@ $pelatihan = isset( $args['pelatihan'] ) && is_array( $args['pelatihan'] ) ? $ar
 
 			<div class="fc-field">
 				<label class="fc-field__label" for="fc-sidebar-pesan">
-					Pesan <span class="fc-field__req" aria-hidden="true">*</span>
+					Pesan (Opsional)
 				</label>
 				<textarea
 					id="fc-sidebar-pesan"
 					class="fc-field__input fc-field__textarea"
 					name="pesan"
 					rows="3"
-					placeholder="Tulis pesan Anda"
-					required
+					placeholder="Contoh: Rencana pelatihan in-house untuk 10 peserta bulan depan..."
 				></textarea>
 				<span class="fc-field__error" data-fc-error-for="pesan" aria-live="polite"></span>
 			</div>

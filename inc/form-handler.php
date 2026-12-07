@@ -16,6 +16,38 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Mengembalikan pesan error validasi nomor HP / WhatsApp Indonesia tanpa RegEx (string kosong jika valid).
+ *
+ * @param string $raw Nomor HP mentah dari input.
+ * @return string
+ */
+function fc_get_phone_validation_error( string $raw ): string {
+	$trimmed = trim( $raw );
+	$length  = strlen( $trimmed );
+
+	if ( '' === $trimmed ) {
+		return 'Kolom ini wajib diisi.';
+	}
+
+	for ( $i = 0; $i < $length; $i++ ) {
+		$ch = $trimmed[ $i ];
+		if ( $ch < '0' || $ch > '9' ) {
+			return 'Wajib angka (contoh: 081234567890)';
+		}
+	}
+
+	if ( $length < 9 || $length > 15 ) {
+		return 'Nomor tidak valid (contoh: 081234567890)';
+	}
+
+	if ( ! str_starts_with( $trimmed, '08' ) && ! str_starts_with( $trimmed, '628' ) ) {
+		return 'Nomor tidak valid (contoh: 081234567890)';
+	}
+
+	return '';
+}
+
+/**
  * Validasi nomor HP / WhatsApp Indonesia tanpa RegEx.
  * Hanya menerima digit angka murni 0-9 (9–15 digit) diawali 08 atau 628 (menolak '+' atau simbol).
  *
@@ -23,21 +55,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return bool
  */
 function fc_is_valid_indonesian_phone( string $raw ): bool {
-	$trimmed = trim( $raw );
-	$length  = strlen( $trimmed );
-
-	if ( $length < 9 || $length > 15 ) {
-		return false;
-	}
-
-	for ( $i = 0; $i < $length; $i++ ) {
-		$ch = $trimmed[ $i ];
-		if ( $ch < '0' || $ch > '9' ) {
-			return false;
-		}
-	}
-
-	return str_starts_with( $trimmed, '08' ) || str_starts_with( $trimmed, '628' );
+	return '' === fc_get_phone_validation_error( $raw );
 }
 
 /**
@@ -95,16 +113,13 @@ function fc_validate_registration_payload( array $raw_post ): array {
 		$errors['email'] = 'Format email tidak valid (contoh: nama@perusahaan.com).';
 	}
 
-	if ( ! fc_is_valid_indonesian_phone( $no_hp ) ) {
-		$errors['no_hp'] = 'Masukkan nomor HP angka murni 9–15 digit diawali 08 atau 628.';
+	$phone_error = fc_get_phone_validation_error( $no_hp );
+	if ( '' !== $phone_error ) {
+		$errors['no_hp'] = $phone_error;
 	}
 
-	// Validasi spesifik sumber form
-	if ( 'detail-sidebar' === $source ) {
-		if ( '' === $pesan ) {
-			$errors['pesan'] = 'Pesan wajib diisi.';
-		}
-	} else {
+	// Validasi spesifik sumber form (pesan pada detail-sidebar bersifat opsional)
+	if ( 'detail-sidebar' !== $source ) {
 		if ( $jumlah_peserta < 1 ) {
 			$errors['jumlah_peserta'] = 'Jumlah peserta minimal 1 orang.';
 		}
