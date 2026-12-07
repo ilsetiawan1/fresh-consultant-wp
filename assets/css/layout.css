@@ -56,16 +56,16 @@
 	box-shadow: var(--fc-shadow-sm);
 }
 
-/* Support WordPress Admin Bar saat user login */
+/* Support WordPress Admin Bar saat user login (sinkron dinamis via --fc-admin-bar-offset) */
 body.admin-bar .fc-header--transparent,
 body.admin-bar .fc-header--solid {
-	top: 32px;
+	top: var(--fc-admin-bar-offset, 32px);
 }
 
 @media (max-width: 782px) {
 	body.admin-bar .fc-header--transparent,
 	body.admin-bar .fc-header--solid {
-		top: 0;
+		top: var(--fc-admin-bar-offset, 46px);
 	}
 }
 
@@ -549,6 +549,10 @@ body.admin-bar .fc-header--solid {
 @media (max-width: 767px) {
 	:root {
 		--fc-header-height: 68px;
+	}
+
+	.fc-header__cta {
+		display: none !important;
 	}
 
 	.fc-header__logo {

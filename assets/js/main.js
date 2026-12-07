@@ -20,8 +20,20 @@
 	const dropdowns = document.querySelectorAll('[data-fc-dropdown]');
 
 	/* ----------------------------------------------------------------------
-	   1. Transparent Header Scroll State
+	   1. Dynamic WordPress Admin Bar Offset & Transparent Header Scroll State
 	   ---------------------------------------------------------------------- */
+	const adminBar = document.getElementById('wpadminbar');
+	if (adminBar) {
+		const syncAdminBarOffset = function () {
+			const rect = adminBar.getBoundingClientRect();
+			const offset = Math.max(0, Math.round(rect.bottom));
+			document.documentElement.style.setProperty('--fc-admin-bar-offset', offset + 'px');
+		};
+		syncAdminBarOffset();
+		window.addEventListener('scroll', syncAdminBarOffset, { passive: true });
+		window.addEventListener('resize', syncAdminBarOffset, { passive: true });
+	}
+
 	if (header && header.classList.contains('fc-header--transparent')) {
 		const syncHeaderScroll = function () {
 			header.classList.toggle('is-scrolled', window.scrollY > 36);
