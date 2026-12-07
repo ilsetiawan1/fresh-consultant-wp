@@ -19,6 +19,18 @@ $detail_url      = fc_get_detail_url();
 $pendaftaran_url = fc_get_pendaftaran_url();
 $logo_dark_uri   = FC_THEME_URI . '/assets/images/logo-dark.svg';
 $logo_white_uri  = FC_THEME_URI . '/assets/images/logo-white.svg';
+
+// Indeks ringkas pelatihan untuk Live Search Modal (disisipkan aman via wp_json_encode).
+$fc_search_index = array();
+foreach ( fc_get_all_pelatihan() as $fc_item ) {
+	$fc_search_index[] = array(
+		'judul'    => (string) $fc_item['judul'],
+		'kategori' => (string) $fc_item['kategori'],
+		'metode'   => (string) $fc_item['metode'],
+		'lokasi'   => (string) $fc_item['lokasi'],
+		'url'      => fc_get_detail_url( (string) $fc_item['slug'] ),
+	);
+}
 ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -153,47 +165,86 @@ $logo_white_uri  = FC_THEME_URI . '/assets/images/logo-white.svg';
 			</button>
 		</div>
 	</div>
-
-	<!-- Bar Pencarian Cepat Header -->
-	<div class="fc-quick-search" id="fc-quick-search" hidden>
-		<div class="fc-container">
-			<form class="fc-quick-search__form" action="<?php echo esc_url( $home_url ); ?>" method="get" data-fc-quick-search-form>
-				<label class="fc-sr-only" for="fc-quick-search-input">Cari pelatihan atau kompetensi</label>
-				<input
-					id="fc-quick-search-input"
-					class="fc-quick-search__input"
-					type="search"
-					name="q"
-					placeholder="Cari pelatihan atau kompetensi (mis. TKBT, Ahli K3, ISO)..."
-					autocomplete="off"
-				>
-				<button type="submit" class="fc-btn fc-btn--primary fc-btn--pill">Cari</button>
-			</form>
-		</div>
-	</div>
-
-	<!-- Drawer Navigasi Mobile -->
-	<div class="fc-mobile-drawer" id="fc-mobile-drawer" hidden>
-		<div class="fc-container fc-mobile-drawer__inner">
-			<ul class="fc-mobile-nav">
-				<li><a class="fc-mobile-nav__link" href="<?php echo esc_url( $home_url ); ?>">Beranda</a></li>
-				<li><a class="fc-mobile-nav__link" href="<?php echo esc_url( $home_url . '#tentang-kami' ); ?>">Tentang Kami</a></li>
-				<li class="fc-mobile-nav__group">
-					<span class="fc-mobile-nav__label">Pelatihan</span>
-					<ul class="fc-mobile-nav__sub">
-						<li><a class="fc-mobile-nav__sublink" href="<?php echo esc_url( $home_url . '#sertifikasi' ); ?>">Program Sertifikasi</a></li>
-						<li><a class="fc-mobile-nav__sublink" href="<?php echo esc_url( $home_url . '#non-sertifikasi' ); ?>">Program Non Sertifikasi</a></li>
-						<li><a class="fc-mobile-nav__sublink" href="<?php echo esc_url( $detail_url ); ?>">Detail Pelatihan (TKBT Tingkat 2)</a></li>
-						<li><a class="fc-mobile-nav__sublink" href="<?php echo esc_url( $pendaftaran_url ); ?>">Pendaftaran Pelatihan</a></li>
-					</ul>
-				</li>
-				<li><a class="fc-mobile-nav__link" href="<?php echo esc_url( $home_url . '#sertifikasi' ); ?>">Artikel</a></li>
-				<li><a class="fc-mobile-nav__link" href="<?php echo esc_url( $home_url . '#non-sertifikasi' ); ?>">Aktivitas</a></li>
-				<li><a class="fc-mobile-nav__link" href="#site-footer">Kontak</a></li>
-			</ul>
-			<a class="fc-btn fc-btn--primary fc-btn--pill fc-btn--block" href="<?php echo esc_url( $pendaftaran_url ); ?>">
-				Hubungi Kami
-			</a>
-		</div>
-	</div>
 </header>
+
+<!-- Centered Search Modal Overlay (Command-Palette Style) -->
+<div
+	class="fc-search-modal"
+	id="fc-quick-search"
+	role="dialog"
+	aria-modal="true"
+	aria-labelledby="fc-search-modal-title"
+	aria-hidden="true"
+	data-fc-search-modal
+	data-fc-search-index="<?php echo esc_attr( wp_json_encode( $fc_search_index ) ); ?>"
+>
+	<div class="fc-search-modal__backdrop" data-fc-search-close></div>
+	<div class="fc-search-modal__dialog">
+		<h2 id="fc-search-modal-title" class="fc-sr-only">Cari Program Pelatihan</h2>
+		<form class="fc-search-modal__form" action="<?php echo esc_url( $home_url ); ?>" method="get" data-fc-quick-search-form>
+			<svg class="fc-search-modal__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+				<circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+				<path d="M20 20L16.2 16.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+			</svg>
+			<label class="fc-sr-only" for="fc-quick-search-input">Cari pelatihan atau kompetensi</label>
+			<input
+				id="fc-quick-search-input"
+				class="fc-search-modal__input"
+				type="search"
+				name="q"
+				placeholder="Cari pelatihan atau kompetensi (mis. TKBT, Ahli K3, ISO)..."
+				autocomplete="off"
+			>
+			<button type="button" class="fc-search-modal__close" aria-label="Tutup pencarian" data-fc-search-close>
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+				</svg>
+			</button>
+		</form>
+
+		<div class="fc-search-modal__body">
+			<p class="fc-search-modal__section-label" data-fc-search-label>Pelatihan Populer</p>
+			<ul class="fc-search-modal__results" data-fc-search-results></ul>
+			<p class="fc-search-modal__empty" data-fc-search-empty hidden>
+				Tidak ada pelatihan yang cocok. Tekan Enter untuk melihat katalog lengkap.
+			</p>
+		</div>
+
+		<div class="fc-search-modal__footer">
+			<span><kbd class="fc-kbd">Enter</kbd> cari di katalog</span>
+			<span><kbd class="fc-kbd">ESC</kbd> tutup</span>
+		</div>
+	</div>
+</div>
+
+<!-- Backdrop Blur & Right Slide-Over Side Sheet Navigasi -->
+<div class="fc-drawer-backdrop" data-fc-drawer-backdrop aria-hidden="true"></div>
+<aside
+	class="fc-mobile-drawer"
+	id="fc-mobile-drawer"
+	aria-label="<?php esc_attr_e( 'Menu Navigasi Mobile', 'fresh-consultant' ); ?>"
+	aria-hidden="true"
+	inert
+>
+	<div class="fc-mobile-drawer__inner">
+		<ul class="fc-mobile-nav">
+			<li><a class="fc-mobile-nav__link" href="<?php echo esc_url( $home_url ); ?>">Beranda</a></li>
+			<li><a class="fc-mobile-nav__link" href="<?php echo esc_url( $home_url . '#tentang-kami' ); ?>">Tentang Kami</a></li>
+			<li class="fc-mobile-nav__group">
+				<span class="fc-mobile-nav__label">Pelatihan</span>
+				<ul class="fc-mobile-nav__sub">
+					<li><a class="fc-mobile-nav__sublink" href="<?php echo esc_url( $home_url . '#sertifikasi' ); ?>">Program Sertifikasi</a></li>
+					<li><a class="fc-mobile-nav__sublink" href="<?php echo esc_url( $home_url . '#non-sertifikasi' ); ?>">Program Non Sertifikasi</a></li>
+					<li><a class="fc-mobile-nav__sublink" href="<?php echo esc_url( $detail_url ); ?>">Detail Pelatihan (TKBT Tingkat 2)</a></li>
+					<li><a class="fc-mobile-nav__sublink" href="<?php echo esc_url( $pendaftaran_url ); ?>">Pendaftaran Pelatihan</a></li>
+				</ul>
+			</li>
+			<li><a class="fc-mobile-nav__link" href="<?php echo esc_url( $home_url . '#sertifikasi' ); ?>">Artikel</a></li>
+			<li><a class="fc-mobile-nav__link" href="<?php echo esc_url( $home_url . '#non-sertifikasi' ); ?>">Aktivitas</a></li>
+			<li><a class="fc-mobile-nav__link" href="#site-footer">Kontak</a></li>
+		</ul>
+		<a class="fc-btn fc-btn--primary fc-btn--pill fc-btn--block fc-mobile-drawer__cta" href="<?php echo esc_url( $pendaftaran_url ); ?>">
+			Hubungi Kami
+		</a>
+	</div>
+</aside>

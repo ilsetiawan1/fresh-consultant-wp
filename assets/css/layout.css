@@ -2,6 +2,10 @@
    Layout, Header, Footer & Responsive Rules — Fresh Consultant
    ========================================================================== */
 
+html {
+	scrollbar-gutter: stable;
+}
+
 .fc-container {
 	width: 100%;
 	max-width: var(--fc-container-max);
@@ -19,8 +23,10 @@
 .fc-header {
 	position: sticky;
 	top: 0;
+	left: 0;
+	right: 0;
 	z-index: 900;
-	width: 100%;
+	width: auto;
 	transition: background-color var(--fc-duration-base) var(--fc-ease),
 		box-shadow var(--fc-duration-base) var(--fc-ease),
 		border-color var(--fc-duration-base) var(--fc-ease);
@@ -226,43 +232,288 @@ body.admin-bar .fc-header--solid {
 	display: block;
 }
 
-/* Quick Search Bar */
-.fc-quick-search {
-	background: var(--fc-bg-white);
-	color: var(--fc-text-primary);
-	border-top: 1px solid var(--fc-border);
-	border-bottom: 1px solid var(--fc-border);
-	padding: 0.875rem 0;
-	box-shadow: var(--fc-shadow-sm);
+/* Centered Search Modal Overlay (Command-Palette Style) */
+body.fc-search-open {
+	overflow: hidden;
 }
 
-.fc-quick-search__form {
+.fc-search-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 950;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding: min(12vh, 96px) 1rem 1.5rem;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.fc-search-modal.is-open {
+	visibility: visible;
+	pointer-events: auto;
+}
+
+.fc-search-modal__backdrop {
+	position: fixed;
+	inset: 0;
+	background: rgba(11, 27, 59, 0.45);
+	backdrop-filter: blur(4px);
+	-webkit-backdrop-filter: blur(4px);
+	opacity: 0;
+	will-change: opacity;
+	transition: opacity 220ms var(--fc-ease);
+}
+
+.fc-search-modal.is-open .fc-search-modal__backdrop {
+	opacity: 1;
+}
+
+.fc-search-modal__dialog {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	max-width: 600px;
+	background: var(--fc-bg-white);
+	color: var(--fc-text-primary);
+	border: 1px solid var(--fc-border);
+	border-radius: var(--fc-radius-lg);
+	box-shadow: var(--fc-shadow-lg);
+	overflow: hidden;
+	opacity: 0;
+	transform: scale(0.98) translateY(-6px);
+	transition: opacity 220ms var(--fc-ease), transform 220ms var(--fc-ease);
+}
+
+.fc-search-modal.is-open .fc-search-modal__dialog {
+	opacity: 1;
+	transform: scale(1) translateY(0);
+}
+
+.fc-search-modal__form {
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
+	padding: 0.875rem 1.125rem;
+	border-bottom: 1px solid var(--fc-border);
 }
 
-.fc-quick-search__input {
+.fc-search-modal__icon {
+	flex-shrink: 0;
+	color: var(--fc-text-muted);
+}
+
+.fc-search-modal__input {
 	flex: 1;
-	min-height: 44px;
-	padding: 0.625rem 1.25rem;
-	border: 1px solid var(--fc-border);
-	border-radius: var(--fc-radius-pill);
-	font-size: var(--fc-fs-sm);
-	background: var(--fc-bg-page);
+	min-width: 0;
+	min-height: 36px;
+	border: 0;
+	background: transparent;
+	font-size: 0.9375rem;
+	color: var(--fc-text-primary);
 }
 
-/* Mobile Drawer */
+.fc-search-modal__input:focus {
+	outline: none;
+}
+
+.fc-search-modal__input::placeholder {
+	color: #94a3b8;
+}
+
+.fc-search-modal__input::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-cancel-button {
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.fc-search-modal__close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border-radius: var(--fc-radius-sm);
+	border: 1px solid var(--fc-border);
+	background: var(--fc-bg-page);
+	color: var(--fc-text-muted);
+	flex-shrink: 0;
+	transition: background-color var(--fc-duration-fast) var(--fc-ease),
+		color var(--fc-duration-fast) var(--fc-ease);
+}
+
+.fc-search-modal__close:hover {
+	background: var(--fc-bg-subtle);
+	color: var(--fc-text-primary);
+}
+
+.fc-search-modal__body {
+	max-height: min(56vh, 380px);
+	overflow-y: auto;
+	padding: 0.75rem;
+}
+
+.fc-search-modal__section-label {
+	margin: 0 0 0.5rem;
+	padding: 0 0.5rem;
+	font-size: 0.6875rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--fc-text-muted);
+}
+
+.fc-search-modal__results {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.fc-search-result-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.875rem;
+	padding: 0.7rem 0.75rem;
+	border-radius: var(--fc-radius-sm);
+	transition: background-color var(--fc-duration-fast) var(--fc-ease);
+}
+
+.fc-search-result-item:hover,
+.fc-search-result-item:focus-visible {
+	background-color: var(--fc-primary-soft);
+}
+
+.fc-search-result-item__info {
+	min-width: 0;
+	flex: 1;
+}
+
+.fc-search-result-item__title {
+	display: block;
+	font-size: var(--fc-fs-sm);
+	font-weight: 600;
+	color: var(--fc-text-primary);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.fc-search-result-item__meta {
+	display: block;
+	font-size: var(--fc-fs-xs);
+	color: var(--fc-text-muted);
+	margin-top: 0.15rem;
+}
+
+.fc-search-result-item__badge {
+	flex-shrink: 0;
+	padding: 0.2rem 0.6rem;
+	border-radius: var(--fc-radius-pill);
+	background-color: var(--fc-primary);
+	color: var(--fc-text-inverse);
+	font-size: 0.6875rem;
+	font-weight: 700;
+}
+
+.fc-search-modal__empty {
+	margin: 0;
+	padding: 1.5rem 0.75rem;
+	text-align: center;
+	font-size: var(--fc-fs-sm);
+	color: var(--fc-text-muted);
+}
+
+.fc-search-modal__footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.625rem 1.125rem;
+	background: var(--fc-bg-page);
+	border-top: 1px solid var(--fc-border);
+	font-size: var(--fc-fs-xs);
+	color: var(--fc-text-muted);
+}
+
+.fc-kbd {
+	display: inline-block;
+	padding: 0.1rem 0.4rem;
+	margin-right: 0.25rem;
+	border: 1px solid var(--fc-border-strong);
+	border-radius: 5px;
+	background: var(--fc-bg-white);
+	font-family: inherit;
+	font-size: 0.6875rem;
+	font-weight: 600;
+	color: var(--fc-text-secondary);
+}
+
+/* Right Slide-Over Side Sheet & Backdrop Blur */
+body.fc-drawer-open {
+	overflow: hidden;
+}
+
+.fc-drawer-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 880;
+	background: rgba(11, 27, 59, 0.35);
+	backdrop-filter: blur(4px);
+	-webkit-backdrop-filter: blur(4px);
+	opacity: 0;
+	will-change: opacity;
+	visibility: hidden;
+	pointer-events: none;
+	transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.3s;
+}
+
+.fc-drawer-backdrop.is-open {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+
 .fc-mobile-drawer {
+	position: fixed;
+	top: calc(var(--fc-header-height) + var(--fc-admin-bar-offset, 0px));
+	right: 0;
+	bottom: 0;
+	z-index: 890;
+	width: min(380px, 88vw);
 	background: var(--fc-bg-white);
 	color: var(--fc-text-primary);
-	border-top: 1px solid var(--fc-border);
-	box-shadow: var(--fc-shadow-md);
+	border-left: 1px solid var(--fc-border);
+	box-shadow: -12px 0 36px rgba(7, 29, 69, 0.16);
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+	transform: translateX(100%);
+	will-change: transform;
+	visibility: hidden;
+	pointer-events: none;
+	transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.3s;
+}
+
+.fc-mobile-drawer.is-open {
+	transform: translateX(0);
+	visibility: visible;
+	pointer-events: auto;
+	transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
 }
 
 .fc-mobile-drawer__inner {
-	padding-top: 1rem;
-	padding-bottom: 1.5rem;
+	padding: 1.25rem 1.25rem 2rem;
+}
+
+/* Sembunyikan CTA duplikat di dalam drawer pada layar >= 768px (spesifisitas lebih tinggi dari .fc-btn) */
+@media (min-width: 768px) {
+	.fc-mobile-drawer .fc-mobile-drawer__cta {
+		display: none;
+	}
 }
 
 .fc-mobile-nav {
@@ -526,8 +777,7 @@ body.admin-bar .fc-header--solid {
    Responsive Breakpoints (Tablet <= 1024px & Mobile <= 767px)
    -------------------------------------------------------------------------- */
 @media (max-width: 960px) {
-	.fc-nav,
-	.fc-header__cta {
+	.fc-nav {
 		display: none;
 	}
 
@@ -559,9 +809,8 @@ body.admin-bar .fc-header--solid {
 		height: 38px;
 	}
 
-	.fc-quick-search__form {
-		flex-direction: column;
-		align-items: stretch;
+	.fc-search-modal {
+		padding-top: 4.5rem;
 	}
 
 	.fc-footer {
