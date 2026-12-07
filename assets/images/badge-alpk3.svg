@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 56" fill="none" role="img" aria-label="ALPK3 Indonesia">
+  <rect width="184" height="56" rx="28" fill="#FFFFFF"/>
+
+  <!-- Back flat gray tilted gear -->
+  <g transform="translate(36 33) scale(1 0.52) rotate(-12)" fill="#CBD5E1">
+    <circle cx="0" cy="0" r="15"/>
+    <rect x="-3" y="-20" width="6" height="40" rx="1.5"/>
+    <rect x="-3" y="-20" width="6" height="40" rx="1.5" transform="rotate(45)"/>
+    <rect x="-3" y="-20" width="6" height="40" rx="1.5" transform="rotate(90)"/>
+    <rect x="-3" y="-20" width="6" height="40" rx="1.5" transform="rotate(135)"/>
+    <circle cx="0" cy="0" r="8" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Front green gear with K3 safety cross -->
+  <g transform="translate(50 28) scale(0.86 1) rotate(-8)">
+    <!-- Subtle 3D extrusion -->
+    <g transform="translate(-3 1)" fill="#15803D">
+      <circle cx="0" cy="0" r="14"/>
+      <rect x="-3" y="-18" width="6" height="36" rx="1.5"/>
+      <rect x="-3" y="-18" width="6" height="36" rx="1.5" transform="rotate(36)"/>
+      <rect x="-3" y="-18" width="6" height="36" rx="1.5" transform="rotate(72)"/>
+      <rect x="-3" y="-18" width="6" height="36" rx="1.5" transform="rotate(108)"/>
+      <rect x="-3" y="-18" width="6" height="36" rx="1.5" transform="rotate(144)"/>
+    </g>
+    <!-- Front green face -->
+    <g fill="#16A34A">
+      <circle cx="0" cy="0" r="14"/>
+      <rect x="-3" y="-18" width="6" height="36" rx="1.5"/>
+      <rect x="-3" y="-18" width="6" height="36" rx="1.5" transform="rotate(36)"/>
+      <rect x="-3" y="-18" width="6" height="36" rx="1.5" transform="rotate(72)"/>
+      <rect x="-3" y="-18" width="6" height="36" rx="1.5" transform="rotate(108)"/>
+      <rect x="-3" y="-18" width="6" height="36" rx="1.5" transform="rotate(144)"/>
+    </g>
+    <circle cx="0" cy="0" r="8.8" fill="#FFFFFF"/>
+    <!-- K3 Cross -->
+    <rect x="-2.4" y="-6.2" width="4.8" height="12.4" rx="0.8" fill="#16A34A"/>
+    <rect x="-6.2" y="-2.4" width="12.4" height="4.8" rx="0.8" fill="#16A34A"/>
+  </g>
+
+  <!-- ALPK3 (red) + INDONESIA (black) -->
+  <text x="72" y="27" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="16.5" letter-spacing="0.2" fill="#C62828">ALPK3</text>
+  <text x="72" y="42" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="15" letter-spacing="0.1" fill="#1F2937">INDONESIA</text>
+</svg>
