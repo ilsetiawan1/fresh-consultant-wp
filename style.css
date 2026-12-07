@@ -1,0 +1,16 @@
+/*
+Theme Name: Fresh Consultant
+Theme URI: https://github.com/ilsetiawan1/fresh-consultant-wp
+Author: Ilham Setiawan
+Author URI: https://github.com/ilsetiawan1
+Description: Tema WordPress kustom dan responsif untuk portal program pelatihan Fresh Consultant (PT Fresh Galang Mandiri). Dibangun tanpa ketergantungan CPT atau impor database agar siap pakai pada instalasi WordPress bersih.
+Version: 1.0.0
+Requires at least: 6.0
+Tested up to: 6.7
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: fresh-consultant
+*/
+
+/* Styling utama dimuat secara modular melalui assets/css/ (tokens.css, layout.css, components.css). */

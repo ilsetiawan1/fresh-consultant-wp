@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="ISO 9001:2015 Certified">
+  <defs>
+    <clipPath id="isoGlobeClip9001">
+      <circle cx="32" cy="28.5" r="11.4"/>
+    </clipPath>
+  </defs>
+
+  <!-- White circular badge -->
+  <circle cx="32" cy="32" r="31" fill="#FFFFFF"/>
+
+  <!-- Rounded black square border -->
+  <rect x="14.5" y="14.5" width="35" height="35" rx="2" fill="#FFFFFF" stroke="#0B0F19" stroke-width="1.9"/>
+
+  <!-- Wireframe ISO globe (clipped cleanly) -->
+  <g clip-path="url(#isoGlobeClip9001)" stroke="#0B0F19" stroke-width="0.95" fill="none">
+    <circle cx="32" cy="28.5" r="11.2"/>
+    <line x1="32" y1="17" x2="32" y2="40"/>
+    <ellipse cx="32" cy="28.5" rx="4.2" ry="11.2"/>
+    <ellipse cx="32" cy="28.5" rx="8.2" ry="11.2"/>
+    <path d="M21 21.8 Q32 24.4 43 21.8"/>
+    <path d="M21 35.2 Q32 32.6 43 35.2"/>
+  </g>
+
+  <!-- White horizontal band cutting through middle of globe -->
+  <rect x="16" y="22.4" width="32" height="12.2" fill="#FFFFFF"/>
+
+  <!-- Bold slab-serif ISO wordmark -->
+  <text
+    x="32"
+    y="33.1"
+    text-anchor="middle"
+    font-family="'Rockwell Extra Bold', 'Rockwell', 'Clarendon', 'Arial Black', Georgia, serif"
+    font-weight="900"
+    font-size="13.8"
+    letter-spacing="0.2"
+    fill="#0B0F19"
+  >ISO</text>
+
+  <!-- Standard number -->
+  <text
+    x="32"
+    y="46.2"
+    text-anchor="middle"
+    font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif"
+    font-weight="800"
+    font-size="5.6"
+    letter-spacing="0.15"
+    fill="#0B0F19"
+  >9001 : 2015</text>
+</svg>
