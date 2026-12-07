@@ -1,0 +1,39 @@
+# Design references (tidak di-push ke GitHub)
+docs/references/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# Editor & IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# Logs & temporary files
+*.log
+error_log
+debug.log
+*.tmp
+*.bak
+
+# Archives & database dumps
+*.zip
+*.tar.gz
+*.sql
+
+# Environment & dependency folders (jika ada)
+.env
+.env.local
+node_modules/
+vendor/
